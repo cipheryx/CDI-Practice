@@ -1,0 +1,40 @@
+name: Supabase keep-alive
+
+# Supabase free tier pauses projects after ~7 days of no database activity.
+# This workflow hits the REST API every 3 days so the project stays awake.
+# Also runnable on demand via the Actions tab.
+
+on:
+  schedule:
+    # every 3 days at 12:00 UTC
+    - cron: "0 12 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    name: Ping Supabase REST
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Query Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_KEY:-}" ]; then
+            echo "::error::SUPABASE_URL and SUPABASE_ANON_KEY secrets must be set."
+            exit 1
+          fi
+          echo "Pinging ${SUPABASE_URL}/rest/v1/ ..."
+          status=$(curl -sS -o /dev/null -w "%{http_code}" \
+            "${SUPABASE_URL}/rest/v1/" \
+            -H "apikey: ${SUPABASE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_KEY}")
+          echo "HTTP ${status}"
+          # 200 = PostgREST responded with its OpenAPI spec (counts as DB activity)
+          # 401 = reachable but auth rejected (still counts as reachable)
+          case "${status}" in
+            200|401) echo "Supabase is awake. ✓" ;;
+            *) echo "::error::Unexpected status ${status}"; exit 1 ;;
+          esac
