@@ -60,9 +60,9 @@ is original/company-owned placeholder material loaded by the team, never reprodu
 Cambridge/IELTS passages.
 
 ## Identifiers / locations
-- GitHub repo (PRIVATE): `github.com/Nel-droid/cdi-ielts`
+- GitHub repo (PRIVATE): `github.com/cipheryx/cdi-ielts`
 - Live site: `https://cdi-ielts-two.vercel.app`
-- Vercel team: `nel-droid` (Hobby/free plan — non-commercial)
+- Vercel team: `cipheryx` (Hobby/free plan — non-commercial)
 - Supabase project ref: `rwjtsbewnptrxspetguu` — `https://rwjtsbewnptrxspetguu.supabase.co`
 - Local project: `C:\Users\Surface\Desktop\IELTS Project`
 - Company CDI source material (listening audio source): `C:\WORK\IELTS\IELTS Mock`
