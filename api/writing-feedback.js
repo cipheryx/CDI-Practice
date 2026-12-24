@@ -1,7 +1,11 @@
 import { generate, AiError } from './_lib/gemini.js'
 import { writingFeedbackSystem, writingFeedbackUser } from './_lib/prompts.js'
+import { enforceBurstLimit } from './_lib/burstLimit.js'
 import { readJson, sendJson, HttpError } from './_lib/http.js'
 import { requireUser, enforceDailyLimit } from './_lib/supabase.js'
+
+const MAX_ESSAY_CHARS = 12000
+const MAX_PROMPT_CHARS = 4000
 
 // Tolerant JSON parse: the model may wrap the object in ```json fences or
 // prepend reasoning text, so fall back to extracting the outermost {...}.
@@ -45,23 +49,28 @@ export default async function handler(req, res) {
 
   try {
     const { user, supa } = await requireUser(req)
-    await enforceDailyLimit(supa, user.id)
-
-    const { task, promptText, essay, minWords } = await readJson(req)
+    const { task, promptText, essay, minWords, language } = await readJson(req)
 
     if (task !== 'task1' && task !== 'task2') {
       return sendJson(res, 400, { error: 'Unknown task type.' })
     }
-    if (!essay || essay.trim().split(/\s+/).filter(Boolean).length < 20) {
+    if (typeof essay !== 'string' || essay.trim().split(/\s+/).filter(Boolean).length < 20) {
       return sendJson(res, 400, { error: 'The response is too short to assess (write at least 20 words).' })
     }
 
+    enforceBurstLimit(user.id)
+    await enforceDailyLimit(supa, user.id)
     const text = await generate({
-      system: writingFeedbackSystem(task),
-      messages: [{ role: 'user', content: writingFeedbackUser({ promptText, essay, minWords }) }],
+      system: writingFeedbackSystem(task, language),
+      messages: [{ role: 'user', content: writingFeedbackUser({
+        promptText: typeof promptText === 'string' ? promptText.slice(0, MAX_PROMPT_CHARS) : '',
+        essay: essay.slice(0, MAX_ESSAY_CHARS),
+        minWords: Number(minWords) || 0,
+      }) }],
+      purpose: 'marking',
       json: true,
       temperature: 0.3,
-      maxTokens: 4000, // headroom so the model's reasoning can't truncate the JSON
+      maxTokens: 6000, // headroom so the model's reasoning can't truncate the JSON
     })
 
     const feedback = parseJsonLoose(text)
@@ -72,7 +81,10 @@ export default async function handler(req, res) {
     normaliseBands(feedback)
     return sendJson(res, 200, { feedback })
   } catch (err) {
-    const status = err instanceof AiError || err instanceof HttpError ? err.status : 500
-    return sendJson(res, status, { error: err.message || 'Something went wrong.' })
+    if (err instanceof AiError || err instanceof HttpError) {
+      return sendJson(res, err.status, { error: err.message })
+    }
+    console.error('[writing-feedback]', err)
+    return sendJson(res, 500, { error: 'Something went wrong. Please try again.' })
   }
 }

@@ -1,6 +1,8 @@
+import { useLanguage } from '../i18n/LanguageContext'
+import { msg } from '../i18n/translate'
 import './TestCard.css'
 
-const STATUS_LABEL = { done: 'Done', inprogress: 'In progress', notdone: 'Not done' }
+const STATUS_LABEL = { done: msg('Done'), inprogress: msg('In progress'), notdone: msg('Not done') }
 
 /**
  * A single test/prompt card used across the Reading, Listening and Writing
@@ -11,27 +13,23 @@ export function TestCard({
   title,
   status = 'notdone',
   items = [],
-  insideLabel = 'Inside this test',
   meta,
   ctaLabel,
   onStart,
   disabled = false,
   footer,
-  ghost,
 }) {
-  const cta = ctaLabel ?? (status === 'done' ? 'Retake' : 'Start')
+  const { t } = useLanguage()
+  const cta = ctaLabel ?? (status === 'done' ? t('Retake') : t('Start'))
 
   return (
     <article className="tcard" data-status={status}>
-      {ghost != null && ghost !== '' && (
-        <span className="tcard-ghost" aria-hidden="true">{ghost}</span>
-      )}
       <div className="tcard-head">
         <h3 className="tcard-title">{title}</h3>
         <div className="tcard-head-right">
           {status && (
             <span className={`tcard-pill tcard-pill--${status}`}>
-              {STATUS_LABEL[status] ?? status}
+              {t(STATUS_LABEL[status] ?? status)}
             </span>
           )}
           <button
@@ -49,7 +47,7 @@ export function TestCard({
 
       {items.length > 0 && (
         <div className="tcard-body">
-          <div className="tcard-inside-label">{insideLabel}</div>
+          <div className="tcard-inside-label">{t('Inside this test')}</div>
           <ul className="tcard-items" role="list">
             {items.map((it, i) => (
               <li key={i} className="tcard-item">{it}</li>

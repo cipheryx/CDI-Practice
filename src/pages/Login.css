@@ -1,11 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   AUTH — a split plate, not a floating card.
-
-   Left: the ink brand panel, carrying the band rule through from the landing
-   page so signing in feels like the same instrument. Right: the form, given
-   room to breathe on paper.
-   ═══════════════════════════════════════════════════════════════════════════ */
-
 .login-page {
   min-height: 100vh;
   display: grid;
@@ -19,136 +11,30 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 3rem;
-  padding: 2.25rem 2.5rem 2.5rem;
-  background: var(--ink);
-  /* In dark mode the ink panel and the page sit close together, so the split
-     needs a hairline to stay legible as a composition. */
-  border-right: 1px solid var(--ink-rule);
+  gap: 1.5rem;
+  padding: 2rem 2.5rem;
+  color: #fff;
+  background: var(--field);
   overflow: hidden;
 }
 
-/* The same faint measurement grid as the landing hero */
-.login-aside::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: 64px 100%;
-  pointer-events: none;
-}
-
-.login-home-logo {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  align-self: flex-start;
-  text-decoration: none;
-}
-
-.login-home-logo:hover { text-decoration: none; opacity: 0.85; }
-
-.login-wordmark {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  color: var(--ink-text);
-}
-
-.login-aside-body { position: relative; }
-
-.login-aside-kicker {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-gold);
-  margin-bottom: 1rem;
-}
+.login-home-logo { display: inline-flex; align-items: center; gap: 0.65rem; align-self: flex-start; margin-bottom: clamp(1rem, 6vh, 4rem); }
+.login-home-logo:hover { text-decoration: none; }
+.login-wordmark { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
 
 .login-aside-line {
+  max-width: 15ch;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
-  font-weight: 400;
-  line-height: 1.24;
-  letter-spacing: -0.02em;
-  color: var(--ink-text);
-  max-width: 20ch;
-  margin-bottom: 2.75rem;
+  font-size: clamp(1.9rem, 3.1vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
-/* ── The rule, in miniature ── */
+.login-dial { position: absolute; aspect-ratio: 1; width: min(620px, 105%); right: -22%; bottom: -16%; }
 
-.login-rule {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  height: 3rem;
-  max-width: 420px;
-}
-
-.login-rule::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.5);
-}
-
-.login-tick-group {
-  position: relative;
-  flex: 1 1 0;
-  height: 100%;
-}
-
-.login-tick-group:last-child { flex: 0 0 0; }
-
-.login-tick {
-  position: absolute;
-  top: 0;
-  background: rgba(255, 255, 255, 0.5);
-}
-
-.login-tick--major { left: 0; width: 1px; height: 11px; }
-
-.login-tick--minor {
-  left: 50%;
-  width: 1px;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.24);
-}
-
-.login-tick-label {
-  position: absolute;
-  top: 17px;
-  left: 0;
-  transform: translateX(-50%);
-  font-size: 0.6875rem;
-  color: var(--ink-text-dim);
-}
-
-.login-rule-target {
-  position: absolute;
-  top: 0;
-  left: 72.22%;
-  width: 11.11%;
-  height: 11px;
-  background: rgba(196, 135, 11, 0.3);
-  border-left: 1px solid var(--color-gold);
-  border-right: 1px solid var(--color-gold);
-}
-
-.login-aside-foot {
-  position: relative;
-  font-size: var(--t-xs);
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.42);
-}
+.login-aside-foot { position: relative; max-width: 30ch; font-size: var(--t-sm); color: #fff; }
 
 /* ── Form panel ──────────────────────────────────────────────────────────── */
 
@@ -168,7 +54,7 @@
 .login-title {
   font-family: var(--font-display);
   font-size: var(--t-2xl);
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: -0.022em;
   color: var(--color-text);
   margin-bottom: 0.4rem;
@@ -269,7 +155,7 @@
 
 .login-submit:hover:not(:disabled) {
   background: var(--color-primary-dark);
-  box-shadow: 0 6px 18px -6px rgba(30, 79, 161, 0.55);
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--color-primary) 60%, transparent);
 }
 
 .login-submit:active:not(:disabled) { transform: translateY(1px); }
@@ -418,16 +304,13 @@
 @media (max-width: 860px) {
   .login-page { grid-template-columns: minmax(0, 1fr); }
 
-  .login-aside {
-    gap: 1.75rem;
-    padding: 1.5rem 1.5rem 1.75rem;
-  }
-
-  /* On a narrow screen the panel becomes a compact masthead */
-  .login-aside-line { font-size: 1.25rem; margin-bottom: 0; max-width: 30ch; }
-  .login-rule,
-  .login-aside-kicker,
+  .login-aside { gap: 1.25rem; padding: 1.25rem 1.25rem 1.75rem; }
+  .login-aside-line { font-size: 1.75rem; max-width: 16ch; }
   .login-aside-foot { display: none; }
+  .login-home-logo { margin-bottom: 0; }
+  .login-dial { width: 200px; right: -84px; bottom: -70px; }
 
   .login-main { padding: 2.5rem 1.5rem 3.5rem; align-items: flex-start; }
 }
+
+.login-lang { position: absolute; top: 1rem; right: 4.25rem; }

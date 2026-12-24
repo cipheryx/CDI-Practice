@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLanguage } from '../../i18n/LanguageContext'
 import './charts.css'
 
 /**
@@ -12,8 +13,9 @@ import './charts.css'
 export default function TypeAccuracyChart({
   rows,
   limit = 6,
-  caption = 'Accuracy across every completed test, weakest task type first.',
+  caption,
 }) {
+  const { t } = useLanguage()
   const [hover, setHover] = useState(null)
   const data = (rows ?? []).slice(0, limit)
   if (data.length === 0) return null
@@ -30,7 +32,7 @@ export default function TypeAccuracyChart({
               onMouseEnter={() => setHover(r.type)}
               onMouseLeave={() => setHover(null)}
             >
-              <span className="bar-label" title={r.type}>{r.type}</span>
+              <span className="bar-label" title={t(r.type)}>{t(r.type)}</span>
               <span className="bar-track">
                 <span
                   className="bar-fill"
@@ -46,23 +48,23 @@ export default function TypeAccuracyChart({
         })}
       </ul>
 
-      <figcaption className="chart-caption">{caption}</figcaption>
+      <figcaption className="chart-caption">{caption ?? t('Accuracy across every completed test, weakest task type first.')}</figcaption>
 
       <details className="chart-table">
-        <summary>View as table</summary>
+        <summary>{t('View as table')}</summary>
         <table>
           <thead>
             <tr>
-              <th scope="col">Question type</th>
-              <th scope="col">Correct</th>
-              <th scope="col">Asked</th>
-              <th scope="col">Accuracy</th>
+              <th scope="col">{t('Question type')}</th>
+              <th scope="col">{t('Correct')}</th>
+              <th scope="col">{t('Asked')}</th>
+              <th scope="col">{t('Accuracy')}</th>
             </tr>
           </thead>
           <tbody>
             {(rows ?? []).map(r => (
               <tr key={r.type}>
-                <td>{r.type}</td>
+                <td>{t(r.type)}</td>
                 <td className="num">{r.correct}</td>
                 <td className="num">{r.total}</td>
                 <td className="num">{Math.round(r.accuracy * 100)}%</td>

@@ -14,15 +14,17 @@ import { PasswordInput } from '../components/PasswordInput'
 import { evaluatePassword, firstPasswordProblem } from '../lib/passwordPolicy'
 import { backgroundsForTheme } from '../lib/backgrounds'
 import { supabase } from '../lib/supabase'
+import { useLanguage } from '../i18n/LanguageContext'
+import { LANGUAGES, msg } from '../i18n/translate'
 import './Settings.css'
 
 const TARGET_CHOICES = [5.5, 6, 6.5, 7, 7.5, 8, 8.5]
 const MOTION_KEY = 'cdi-reduce-motion'
 
 const SECTIONS = [
-  { id: 'general', label: 'General', icon: IconGeneral },
-  { id: 'account', label: 'Account', icon: IconAccount },
-  { id: 'privacy', label: 'Privacy', icon: IconPrivacy },
+  { id: 'general', label: msg('General'), icon: IconGeneral },
+  { id: 'account', label: msg('Account'), icon: IconAccount },
+  { id: 'privacy', label: msg('Privacy'), icon: IconPrivacy },
 ]
 
 function readReduceMotion() {
@@ -30,6 +32,7 @@ function readReduceMotion() {
 }
 
 export default function Settings() {
+  const { t } = useLanguage()
   const { user } = useAuth()
   const [section, setSection] = useState('general')
 
@@ -41,13 +44,13 @@ export default function Settings() {
   return (
     <div className="settings">
       <header className="settings-head">
-        <p className="settings-kicker num">Account</p>
-        <h1 className="settings-title">Settings</h1>
+        <p className="settings-kicker num">{t('Account')}</p>
+        <h1 className="settings-title">{t('Settings')}</h1>
       </header>
 
       <div className="settings-shell">
         {/* Section rail */}
-        <nav className="settings-rail" aria-label="Settings sections">
+        <nav className="settings-rail" aria-label={t('Settings sections')}>
           {SECTIONS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -56,7 +59,7 @@ export default function Settings() {
               aria-current={section === id ? 'page' : undefined}
             >
               <Icon />
-              {label}
+              {t(label)}
             </button>
           ))}
         </nav>
@@ -77,6 +80,7 @@ export default function Settings() {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 function GeneralSection({ user, name, color, avatarUrl }) {
+  const { t, language, setLanguage } = useLanguage()
   const { theme, mode, setMode, background, setBackground } = useTheme()
   const bgOptions = backgroundsForTheme(theme)
   const [target, saveTarget] = useTargetBand(user)
@@ -97,7 +101,7 @@ function GeneralSection({ user, name, color, avatarUrl }) {
     const file = e.target.files?.[0]
     e.target.value = '' // allow re-picking the same file
     if (!file) return
-    if (!file.type.startsWith('image/')) { setPhotoError('Choose an image file.'); return }
+    if (!file.type.startsWith('image/')) { setPhotoError(t('Choose an image file.')); return }
     setPhotoError(''); setPhotoState('uploading')
     try {
       const url = await uploadAvatar(user, file)
@@ -139,12 +143,12 @@ function GeneralSection({ user, name, color, avatarUrl }) {
 
   return (
     <>
-      <SectionTitle>General</SectionTitle>
+      <SectionTitle>{t('General')}</SectionTitle>
 
       <div className="setting-row setting-row--stack">
         <div className="setting-label">
-          <h3>Photo</h3>
-          <p>Upload a photo, or use your initials in a colour.</p>
+          <h3>{t('Photo')}</h3>
+          <p>{t('Upload a photo, or use your initials in a colour.')}</p>
         </div>
         <div className="setting-control setting-avatar">
           <Avatar name={nameVal || user?.email} color={color} imageUrl={photo} size={64} />
@@ -155,22 +159,22 @@ function GeneralSection({ user, name, color, avatarUrl }) {
             />
             <div className="setting-actions">
               <button className="btn btn-outline" onClick={() => fileRef.current?.click()} disabled={photoState === 'uploading'}>
-                {photoState === 'uploading' ? 'Uploading…' : photo ? 'Change photo' : 'Upload photo'}
+                {photoState === 'uploading' ? t('Uploading…') : photo ? t('Change photo') : t('Upload photo')}
               </button>
               {photo && (
-                <button className="btn btn-ghost" onClick={onRemovePhoto} disabled={photoState === 'uploading'}>Remove</button>
+                <button className="btn btn-ghost" onClick={onRemovePhoto} disabled={photoState === 'uploading'}>{t('Remove')}</button>
               )}
             </div>
-            {photoError && <p className="setting-inline-msg setting-inline-msg--err">{photoError}</p>}
+            {photoError && <p className="setting-inline-msg setting-inline-msg--err">{t(photoError)}</p>}
             {!photo && (
-              <div className="setting-swatches" role="group" aria-label="Avatar colour">
+              <div className="setting-swatches" role="group" aria-label={t('Avatar colour')}>
                 {AVATAR_COLORS.map(c => (
                   <button
                     key={c}
                     className={`setting-swatch${color === c ? ' is-active' : ''}`}
                     style={{ background: c }}
                     onClick={() => saveColor(c)}
-                    aria-label={`Colour ${c}`}
+                    aria-label={`${t('Avatar colour')} ${c}`}
                     aria-pressed={color === c}
                   />
                 ))}
@@ -180,21 +184,21 @@ function GeneralSection({ user, name, color, avatarUrl }) {
         </div>
       </div>
 
-      <Row label="Display name" help="What we call you across the app.">
+      <Row label={t('Display name')} help={t('What we call you across the app.')}>
         <div className="setting-name">
           <input
             type="text" value={nameVal} maxLength={40}
             onChange={e => setNameVal(e.target.value)}
             onBlur={saveName}
             onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()}
-            placeholder="Your name" aria-label="Display name"
+            placeholder={t('Your name')} aria-label={t('Display name')}
           />
-          <span className={`setting-saved${nameState === 'saved' ? ' is-shown' : ''}`} aria-live="polite">Saved</span>
+          <span className={`setting-saved${nameState === 'saved' ? ' is-shown' : ''}`} aria-live="polite">{t('Saved')}</span>
         </div>
       </Row>
 
-      <Row label="Target band" help="The band you're aiming for. Drives your coach and progress.">
-        <div className="setting-targets" role="group" aria-label="Target band">
+      <Row label={t('Target band')} help={t("The band you’re aiming for. Drives your coach and progress.")}>
+        <div className="setting-targets" role="group" aria-label={t('Target band')}>
           {TARGET_CHOICES.map(b => (
             <button key={b}
               className={`setting-target num${target === b ? ' is-active' : ''}`}
@@ -205,9 +209,20 @@ function GeneralSection({ user, name, color, avatarUrl }) {
         </div>
       </Row>
 
-      <Row label="Appearance" help="Match your device, or pick a look.">
-        <div className="setting-seg" role="group" aria-label="Appearance">
-          {[['system', 'Device'], ['light', '☀ Light'], ['dark', '☾ Dark']].map(([m, lbl]) => (
+      <Row label={t('Language')} help={t('The app and AI feedback use this language. Tests stay in English, like the real exam.')}>
+        <div className="setting-seg" role="group" aria-label={t('Language')}>
+          {LANGUAGES.map(({ code, label }) => (
+            <button key={code} lang={code}
+              className={`setting-seg-opt${language === code ? ' is-active' : ''}`}
+              onClick={() => setLanguage(code)} aria-pressed={language === code}
+            >{label}</button>
+          ))}
+        </div>
+      </Row>
+
+      <Row label={t('Appearance')} help={t('Match your device, or pick a look.')}>
+        <div className="setting-seg" role="group" aria-label={t('Appearance')}>
+          {[['system', t('Device')], ['light', t('☀ Light')], ['dark', t('☾ Dark')]].map(([m, lbl]) => (
             <button key={m}
               className={`setting-seg-opt${mode === m ? ' is-active' : ''}`}
               onClick={() => setMode(m)} aria-pressed={mode === m}
@@ -218,8 +233,8 @@ function GeneralSection({ user, name, color, avatarUrl }) {
 
       <div className="setting-row setting-row--full">
         <div className="setting-label">
-          <h3>Background</h3>
-          <p>Pick a backdrop for the app — the choices match your {theme} appearance, and each appearance remembers its own. Shows everywhere except during a test.</p>
+          <h3>{t('Background')}</h3>
+          <p>{t('Pick a backdrop for the app. Light and dark each remember their own, and it never shows during a test.')}</p>
         </div>
         <div className="setting-bg-picker">
           {bgOptions.map(o => (
@@ -228,24 +243,24 @@ function GeneralSection({ user, name, color, avatarUrl }) {
               className={'setting-bg-tile' + (background === o.id ? ' is-active' : '')}
               onClick={() => setBackground(o.id)}
               aria-pressed={background === o.id}
-              title={o.name}
+              title={t(o.name)}
             >
               <span className="setting-bg-preview" data-bg={o.id} aria-hidden="true" />
-              <span className="setting-bg-name">{o.name}</span>
+              <span className="setting-bg-name">{t(o.name)}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <Row label="Reading text size" help="Default size for passages and questions. Adjustable during a test too.">
+      <Row label={t('Reading text size')} help={t('Default size for passages and questions. Adjustable during a test too.')}>
         <div className="setting-textsize">
-          <button className="setting-step" onClick={prefs.smallerText} disabled={!prefs.canShrink} aria-label="Smaller text">A&minus;</button>
+          <button className="setting-step" onClick={prefs.smallerText} disabled={!prefs.canShrink} aria-label={t('Smaller text')}>A&minus;</button>
           <span className="setting-textsize-preview" style={{ fontSize: `${0.8 + prefs.scale * 0.35}rem` }}>A</span>
-          <button className="setting-step" onClick={prefs.biggerText} disabled={!prefs.canGrow} aria-label="Larger text">A+</button>
+          <button className="setting-step" onClick={prefs.biggerText} disabled={!prefs.canGrow} aria-label={t('Larger text')}>A+</button>
         </div>
       </Row>
 
-      <Row label="Reduce motion" help="Turn off page and chart animations, regardless of your system setting.">
+      <Row label={t('Reduce motion')} help={t('Turn off page and chart animations, regardless of your system setting.')}>
         <button className={`setting-switch${reduceMotion ? ' is-on' : ''}`}
           role="switch" aria-checked={reduceMotion} onClick={toggleMotion}>
           <span className="setting-switch-knob" />
@@ -260,13 +275,14 @@ function GeneralSection({ user, name, color, avatarUrl }) {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 function AccountSection({ user, name, color, avatarUrl }) {
+  const { t, formatDate } = useLanguage()
   const { signOut } = useAuth()
   const { attempts } = useAttempts(user)
   const navigate = useNavigate()
   const done = completedAttempts(attempts)
 
   const joined = user?.created_at
-    ? new Date(user.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? formatDate(user.created_at, { day: 'numeric', month: 'long', year: 'numeric' })
     : null
 
   async function signOutHere() {
@@ -281,28 +297,28 @@ function AccountSection({ user, name, color, avatarUrl }) {
 
   return (
     <>
-      <SectionTitle>Account</SectionTitle>
+      <SectionTitle>{t('Account')}</SectionTitle>
 
       <div className="setting-idcard">
         <Avatar name={name || user?.email} color={color} imageUrl={avatarUrl} size={48} />
         <div className="setting-idcard-text">
-          <span className="setting-idcard-name">{name || 'Your account'}</span>
+          <span className="setting-idcard-name">{name || t('Your account')}</span>
           <span className="setting-idcard-email num">{user?.email}</span>
-          {joined && <span className="setting-idcard-joined">Member since {joined}</span>}
+          {joined && <span className="setting-idcard-joined">{t('Member since {date}', { date: joined })}</span>}
         </div>
       </div>
 
-      <Row label="Export results" help="Download every completed test as a CSV — dates, bands and scores.">
+      <Row label={t('Export results')} help={t('Download every completed test as a CSV — dates, bands and scores.')}>
         <button className="btn btn-outline" disabled={done.length === 0}
           onClick={() => downloadCsv(resultsToCsv(attempts), 'cdi-results.csv')}>
-          Download CSV{done.length > 0 ? ` (${done.length})` : ''}
+          {t('Download CSV')}{done.length > 0 ? ` (${done.length})` : ''}
         </button>
       </Row>
 
-      <Row label="Sessions" help="Sign out here, or end every session on all your devices.">
+      <Row label={t('Sessions')} help={t('Sign out here, or end every session on all your devices.')}>
         <div className="setting-actions">
-          <button className="btn btn-outline" onClick={signOutHere}>Sign out</button>
-          <button className="btn btn-ghost" onClick={signOutEverywhere}>All devices</button>
+          <button className="btn btn-outline" onClick={signOutHere}>{t('Sign out')}</button>
+          <button className="btn btn-ghost" onClick={signOutEverywhere}>{t('All devices')}</button>
         </div>
       </Row>
 
@@ -312,6 +328,7 @@ function AccountSection({ user, name, color, avatarUrl }) {
 }
 
 function DeleteAccountRow({ user, count }) {
+  const { t, tNodes } = useLanguage()
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [state, setState] = useState('idle') // idle | deleting
@@ -333,24 +350,24 @@ function DeleteAccountRow({ user, count }) {
   return (
     <div className="setting-row setting-row--stack setting-danger">
       <div className="setting-label">
-        <h3>Delete account</h3>
-        <p>Permanently removes your account and all {count} results. This cannot be undone.</p>
+        <h3>{t('Delete account')}</h3>
+        <p>{t('Permanently removes your account and every result ({count}). This cannot be undone.', { count })}</p>
       </div>
       <div className="setting-control">
         {!open ? (
-          <button className="btn setting-danger-btn" onClick={() => setOpen(true)}>Delete account</button>
+          <button className="btn setting-danger-btn" onClick={() => setOpen(true)}>{t('Delete account')}</button>
         ) : (
           <div className="setting-delete">
             <label className="setting-delete-label">
-              Type <b>DELETE</b> to confirm
+              {tNodes('Type {word} to confirm', { word: <b key="word">DELETE</b> })}
               <input type="text" value={text} onChange={e => setText(e.target.value)}
-                placeholder="DELETE" aria-label="Type DELETE to confirm" autoComplete="off" />
+                placeholder="DELETE" aria-label={t('Type {word} to confirm', { word: 'DELETE' })} autoComplete="off" />
             </label>
             <div className="setting-actions">
               <button className="btn setting-danger-btn" onClick={del} disabled={!ready || state === 'deleting'}>
-                {state === 'deleting' ? 'Deleting…' : 'Delete account'}
+                {state === 'deleting' ? t('Deleting…') : t('Delete account')}
               </button>
-              <button className="btn btn-ghost" onClick={() => { setOpen(false); setText('') }}>Cancel</button>
+              <button className="btn btn-ghost" onClick={() => { setOpen(false); setText('') }}>{t('Cancel')}</button>
             </div>
           </div>
         )}
@@ -364,11 +381,12 @@ function DeleteAccountRow({ user, count }) {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 function PrivacySection({ user }) {
+  const { t } = useLanguage()
   return (
     <>
-      <SectionTitle>Privacy</SectionTitle>
+      <SectionTitle>{t('Privacy')}</SectionTitle>
 
-      <Row label="Email" help="You sign in with this address." helpClass="num">
+      <Row label={t('Email')} help={t('You sign in with this address.')} helpClass="num">
         <span className="setting-static num">{user?.email}</span>
       </Row>
 
@@ -379,6 +397,7 @@ function PrivacySection({ user }) {
 }
 
 function PasswordRow({ user }) {
+  const { t } = useLanguage()
   const [open, setOpen] = useState(false)
   const [pw, setPw] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -404,26 +423,26 @@ function PasswordRow({ user }) {
   return (
     <div className="setting-row setting-row--stack">
       <div className="setting-label">
-        <h3>Password</h3>
-        <p>Change the password you sign in with.</p>
+        <h3>{t('Password')}</h3>
+        <p>{t('Change the password you sign in with.')}</p>
       </div>
       <div className="setting-control">
         {!open ? (
-          <button className="btn btn-outline" onClick={() => setOpen(true)}>Change password</button>
+          <button className="btn btn-outline" onClick={() => setOpen(true)}>{t('Change password')}</button>
         ) : (
           <div className="setting-password">
             <PasswordInput value={pw} onChange={e => setPw(e.target.value)}
-              placeholder="New password" autoComplete="new-password" aria-label="New password" />
+              placeholder={t('New password')} autoComplete="new-password" aria-label={t('New password')} />
             <PasswordInput value={confirm} onChange={e => setConfirm(e.target.value)}
-              placeholder="Confirm new password" autoComplete="new-password" aria-label="Confirm new password" />
+              placeholder={t('Confirm new password')} autoComplete="new-password" aria-label={t('Confirm new password')} />
             {pw.length > 0 && <PasswordChecklist checks={pwEval.checks} />}
-            {mismatch && <p className="setting-inline-msg">Passwords don't match.</p>}
-            {error && <p className="setting-inline-msg setting-inline-msg--err">{error}</p>}
+            {mismatch && <p className="setting-inline-msg">{t('Passwords don’t match.')}</p>}
+            {error && <p className="setting-inline-msg setting-inline-msg--err">{t(error)}</p>}
             <div className="setting-actions">
               <button className="btn btn-primary" onClick={save} disabled={!canSave}>
-                {state === 'saving' ? 'Saving…' : state === 'saved' ? 'Saved ✓' : 'Save password'}
+                {state === 'saving' ? t('Saving…') : state === 'saved' ? t('Saved ✓') : t('Save password')}
               </button>
-              <button className="btn btn-ghost" onClick={() => { setOpen(false); setError(''); setPw(''); setConfirm('') }}>Cancel</button>
+              <button className="btn btn-ghost" onClick={() => { setOpen(false); setError(''); setPw(''); setConfirm('') }}>{t('Cancel')}</button>
             </div>
           </div>
         )}
@@ -433,6 +452,7 @@ function PasswordRow({ user }) {
 }
 
 function ClearProgressRow({ user }) {
+  const { t } = useLanguage()
   const { attempts } = useAttempts(user)
   const count = completedAttempts(attempts).length
   const [confirming, setConfirming] = useState(false)
@@ -449,25 +469,25 @@ function ClearProgressRow({ user }) {
   return (
     <div className="setting-row setting-row--stack setting-danger">
       <div className="setting-label">
-        <h3>Clear progress</h3>
+        <h3>{t('Clear progress')}</h3>
         <p>{state === 'done'
-          ? 'Your results have been cleared.'
-          : 'Delete every result but keep your account. This cannot be undone.'}</p>
+          ? t('Your results have been cleared.')
+          : t('Delete every result but keep your account. This cannot be undone.')}</p>
       </div>
       <div className="setting-control">
         {state === 'done' ? (
-          <span className="setting-cleared">Cleared</span>
+          <span className="setting-cleared">{t('Cleared')}</span>
         ) : !confirming ? (
           <button className="btn setting-danger-btn" disabled={count === 0} onClick={() => setConfirming(true)}>
-            Clear progress
+            {t('Clear progress')}
           </button>
         ) : (
           <div className="setting-actions">
-            <span className="setting-confirm-q">Delete all {count} results?</span>
+            <span className="setting-confirm-q">{t('Delete every result ({count})?', { count })}</span>
             <button className="btn setting-danger-btn" onClick={clear} disabled={state === 'clearing'}>
-              {state === 'clearing' ? 'Clearing…' : 'Yes, delete'}
+              {state === 'clearing' ? t('Clearing…') : t('Yes, delete')}
             </button>
-            <button className="btn btn-ghost" onClick={() => setConfirming(false)}>Cancel</button>
+            <button className="btn btn-ghost" onClick={() => setConfirming(false)}>{t('Cancel')}</button>
           </div>
         )}
       </div>

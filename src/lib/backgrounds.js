@@ -1,9 +1,11 @@
+import { msg } from '../i18n/translate.js'
+
 // Registry of decorative background themes. Each is tagged with the appearance
 // (light / dark) it's designed for; "both" shows in either. The Settings picker
 // filters by the current appearance, and each appearance remembers its own pick.
 
 export const BACKGROUND_THEMES = [
-  { id: 'none', name: 'Clean', mode: 'both' },
+  { id: 'none', name: msg('Clean'), mode: 'both' },
 
   // ── Dark-mode backdrops ──
   { id: 'plexus', name: 'Plexus', mode: 'dark' },

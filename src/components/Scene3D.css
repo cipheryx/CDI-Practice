@@ -1,0 +1,5 @@
+.scene3d { position: relative; width: 100%; height: 100%; }
+.scene3d-flat { width: 100%; height: 100%; transition: opacity 0.25s ease; }
+.scene3d.is-ready > .scene3d-flat { opacity: 0; }
+.scene3d-mount { position: absolute; inset: 0; pointer-events: none; }
+.scene3d-mount canvas { display: block; }

@@ -1,4 +1,5 @@
 import { useTheme } from '../context/ThemeContext'
+import { useLanguage } from '../i18n/LanguageContext'
 
 /**
  * Sun/moon toggle button.
@@ -6,6 +7,7 @@ import { useTheme } from '../context/ThemeContext'
  * Default styling inherits colour from parent (works on primary-coloured headers).
  */
 export function ThemeToggle({ className = '' }) {
+  const { t } = useLanguage()
   const { theme, toggle } = useTheme()
   const isDark = theme === 'dark'
   return (
@@ -13,8 +15,8 @@ export function ThemeToggle({ className = '' }) {
       type="button"
       className={`theme-toggle${className ? ` ${className}` : ''}`}
       onClick={toggle}
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={isDark ? 'Light mode' : 'Dark mode'}
+      aria-label={isDark ? t('Switch to light mode') : t('Switch to dark mode')}
+      title={isDark ? t('Light mode') : t('Dark mode')}
     >
       {isDark ? '☀' : '☾'}
     </button>

@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { LanguageSwitch } from '../components/LanguageSwitch'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Logo } from '../components/Logo'
 import { PasswordInput } from '../components/PasswordInput'
 import { PasswordChecklist } from '../components/PasswordChecklist'
 import { evaluatePassword, firstPasswordProblem } from '../lib/passwordPolicy'
+import { useLanguage } from '../i18n/LanguageContext'
 import './Login.css'
 
 /**
@@ -14,6 +16,7 @@ import './Login.css'
  * which the user can set a new password with updateUser({ password }).
  */
 export default function ResetPassword() {
+  const { t, tNodes } = useLanguage()
   const navigate = useNavigate()
 
   const [ready,    setReady]    = useState(false) // recovery session established?
@@ -47,7 +50,7 @@ export default function ResetPassword() {
     setError('')
     const problem = firstPasswordProblem(password, { email })
     if (problem) { setError(problem); return }
-    if (password !== confirm) { setError('Passwords don’t match.'); return }
+    if (password !== confirm) { setError(t('Passwords don’t match.')); return }
 
     setState('saving')
     const { error } = await supabase.auth.updateUser({ password })
@@ -59,46 +62,47 @@ export default function ResetPassword() {
   return (
     <div className="login-page">
       <aside className="login-aside on-ink">
-        <Link to="/" className="login-home-logo" aria-label="Go to home page">
+        <Link to="/" className="login-home-logo" aria-label={t('Go to home page')}>
           <Logo size={26} className="logo-mark--inv" />
           <span className="login-wordmark">CDI Practice</span>
         </Link>
         <div className="login-aside-body">
-          <p className="login-aside-kicker num">Computer-delivered IELTS</p>
-          <p className="login-aside-line">One strong password, and you’re back in.</p>
+          <p className="login-aside-line">{t('One strong password, and you’re back in.')}</p>
         </div>
         <p className="login-aside-foot">
-          Authentic Cambridge material · Reading, Listening &amp; Writing
+          {t('Authentic Cambridge material · Reading, Listening & Writing')}
         </p>
       </aside>
 
       <main className="login-main">
+        <LanguageSwitch className="login-lang" />
         <ThemeToggle className="theme-toggle--page" />
         <div className="login-form-wrap">
-          <h1 className="login-title">Set a new password</h1>
+          <h1 className="login-title">{t('Set a new password')}</h1>
 
           {!ready ? (
             <p className="login-sub">
-              Open this page from the link in your reset email. If you got here by
-              mistake, <Link to="/login?mode=reset">request a new link</Link>.
+              {tNodes('Open this page from the link in your reset email. If you got here by mistake, {link}.', {
+                link: <Link key="link" to="/login?mode=reset">{t('request a new link')}</Link>,
+              })}
             </p>
           ) : state === 'done' ? (
             <p className="login-success" role="status">
-              Password updated. Taking you to your dashboard…
+              {t('Password updated. Taking you to your dashboard…')}
             </p>
           ) : (
             <>
-              <p className="login-sub">Choose a strong password you haven’t used here before.</p>
-              {error && <p className="login-error" role="alert">{error}</p>}
+              <p className="login-sub">{t('Choose a strong password you haven’t used here before.')}</p>
+              {error && <p className="login-error" role="alert">{t(error)}</p>}
 
               <form className="login-form" onSubmit={handleSubmit} noValidate>
                 <div className="field">
-                  <label htmlFor="new-password">New password</label>
+                  <label htmlFor="new-password">{t('New password')}</label>
                   <PasswordInput
                     id="new-password"
                     value={password}
                     onChange={e => setPassword(e.target.value)}
-                    placeholder="Create a strong password"
+                    placeholder={t('Create a strong password')}
                     required
                     autoComplete="new-password"
                   />
@@ -106,20 +110,20 @@ export default function ResetPassword() {
                 </div>
 
                 <div className="field">
-                  <label htmlFor="confirm-password">Confirm password</label>
+                  <label htmlFor="confirm-password">{t('Confirm password')}</label>
                   <PasswordInput
                     id="confirm-password"
                     value={confirm}
                     onChange={e => setConfirm(e.target.value)}
-                    placeholder="Re-enter your password"
+                    placeholder={t('Re-enter your password')}
                     required
                     autoComplete="new-password"
                   />
-                  {mismatch && <p className="login-error" role="alert">Passwords don’t match.</p>}
+                  {mismatch && <p className="login-error" role="alert">{t('Passwords don’t match.')}</p>}
                 </div>
 
                 <button type="submit" className="login-submit" disabled={!canSave}>
-                  {state === 'saving' ? 'Saving…' : 'Update password'}
+                  {state === 'saving' ? t('Saving…') : t('Update password')}
                 </button>
               </form>
             </>

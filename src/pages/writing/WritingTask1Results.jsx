@@ -3,6 +3,8 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { WritingFeedback } from '../../components/ai/WritingFeedback'
 import { renderFeedbackSection } from '../../lib/writingFeedbackPdf'
+import { durationText } from '../../i18n/duration'
+import { useLanguage } from '../../i18n/LanguageContext'
 import './WritingTask1Results.css'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -157,6 +159,7 @@ async function downloadPDF({ promptTitle, promptText, essay, wordCount, duration
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function WritingTask1Results() {
+  const { t } = useLanguage()
   const { attemptId } = useParams()
   const navigate      = useNavigate()
   const { state }     = useLocation()
@@ -179,7 +182,7 @@ export default function WritingTask1Results() {
         .select('*')
         .eq('id', attemptId)
         .single()
-      if (e1 || !att) { setLoadError('Result not found.'); setLoading(false); return }
+      if (e1 || !att) { setLoadError(t('Result not found.')); setLoading(false); return }
       setAttempt(att)
 
       if (att.prompt_id) {
@@ -223,14 +226,14 @@ export default function WritingTask1Results() {
     }
   }
 
-  if (loading) return <div className="wr-loading" aria-live="polite">Loading result…</div>
+  if (loading) return <div className="wr-loading" aria-live="polite">{t('Loading result…')}</div>
 
   if (loadError) {
     return (
       <div className="wr-page">
         <p className="wr-error" role="alert">{loadError}</p>
         <button className="btn btn-primary" onClick={() => navigate('/writing')}>
-          Back to Writing
+          {t('Back to Writing')}
         </button>
       </div>
     )
@@ -244,33 +247,33 @@ export default function WritingTask1Results() {
     <div className="wr-page">
       {/* ── Summary card ── */}
       <div className="wr-summary-card">
-        <h1 className="wr-title">Task 1 Submitted</h1>
-        <p className="wr-prompt-title">{prompt?.title ?? 'Writing Task 1'}</p>
+        <h1 className="wr-title">{t('Task 1 Submitted')}</h1>
+        <p className="wr-prompt-title">{prompt?.title ?? t('Writing Task 1')}</p>
 
         <div className="wr-stats-row">
           <div className="wr-stat-block">
             <span className={`wr-stat-value ${wcClass}`}>{wc}</span>
-            <span className="wr-stat-label">Words</span>
+            <span className="wr-stat-label">{t('Words')}</span>
             {wc < minWords && (
-              <span className="wr-stat-note">min {minWords}</span>
+              <span className="wr-stat-note">{t('min. {n}', { n: minWords })}</span>
             )}
           </div>
           <div className="wr-stat-block">
-            <span className="wr-stat-value">{formatDuration(attempt.duration_seconds)}</span>
-            <span className="wr-stat-label">Time spent</span>
+            <span className="wr-stat-value">{durationText(attempt.duration_seconds, t)}</span>
+            <span className="wr-stat-label">{t('Time spent')}</span>
           </div>
         </div>
 
         <div className="wr-actions">
           <button className="btn btn-outline" onClick={() => navigate('/writing')}>
-            ← Back to Writing
+            {t('← Back to Writing')}
           </button>
           <button
             className="btn btn-primary"
             onClick={handleDownloadPDF}
             disabled={pdfBusy}
           >
-            {pdfBusy ? 'Building PDF…' : '⬇ Download PDF'}
+            {pdfBusy ? t('Building PDF…') : t('⬇ Download PDF')}
           </button>
         </div>
       </div>
@@ -278,20 +281,20 @@ export default function WritingTask1Results() {
       {/* ── Prompt + chart ── */}
       {prompt && (
         <div className="wr-prompt-card">
-          <h2 className="wr-section-heading">Prompt</h2>
+          <h2 className="wr-section-heading">{t('Prompt')}</h2>
           <p className="wr-prompt-text">{prompt.prompt}</p>
           {chartUrl && (
             <div className="wr-chart-container">
               <img
                 src={chartUrl}
-                alt="Chart"
+                alt={t('Chart')}
                 className="wr-chart-img"
                 onError={e => { e.currentTarget.style.display = 'none' }}
               />
               {annotationDataUrl && (
                 <img
                   src={annotationDataUrl}
-                  alt="Your annotations"
+                  alt={t('Your annotations')}
                   className="wr-chart-annotations"
                 />
               )}
@@ -302,20 +305,20 @@ export default function WritingTask1Results() {
 
       {/* ── Essay ── */}
       <div className="wr-essay-card">
-        <h2 className="wr-section-heading">Your Response</h2>
+        <h2 className="wr-section-heading">{t('Your Response')}</h2>
         <div className="wr-essay-body">
           {attempt.essay
             ? attempt.essay.split('\n').map((para, i) =>
                 para.trim() ? <p key={i}>{para}</p> : <br key={i} />
               )
-            : <p className="wr-empty-essay">(No response submitted)</p>
+            : <p className="wr-empty-essay">{t('(No response submitted)')}</p>
           }
         </div>
         <div className="wr-essay-footer">
-          <span className={`wr-wc-chip ${wcClass}`}>{wc} words</span>
+          <span className={`wr-wc-chip ${wcClass}`}>{t('{n} words', { n: wc })}</span>
           {wc >= minWords
-            ? <span className="wr-wc-ok">✓ Meets the {minWords}-word minimum</span>
-            : <span className="wr-wc-short">Below the {minWords}-word minimum</span>
+            ? <span className="wr-wc-ok">{t('✓ Meets the {n}-word minimum', { n: minWords })}</span>
+            : <span className="wr-wc-short">{t('Below the {n}-word minimum', { n: minWords })}</span>
           }
         </div>
       </div>

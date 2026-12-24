@@ -122,13 +122,13 @@
 
 .ann-btn-active {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
   border-color: var(--color-primary);
 }
 
 .ann-btn-active:hover {
   background: var(--color-primary-dark);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 .ann-divider {
@@ -338,16 +338,15 @@
     border-right: none;
     border-bottom: 2px solid var(--color-border);
     flex-shrink: 0;
-    max-height: 55vh;
   }
 
   .wt1-editor-col {
-    flex: none;
+    flex: 1 0 auto;
     min-height: 300px;
   }
 
   .wt1-textarea {
-    flex: none;
+    flex: 1 0 auto;
     min-height: 200px;
   }
 }

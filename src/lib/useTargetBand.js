@@ -12,7 +12,7 @@ import { supabase } from './supabase'
 
 const KEY = 'cdi-target-band'
 
-function readLocal() {
+export function readLocalTarget() {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return null
@@ -34,7 +34,7 @@ function writeLocal(band) {
 
 export function useTargetBand(user) {
   // Seed from localStorage so the instrument renders without waiting on the network.
-  const [target, setTarget] = useState(readLocal)
+  const [target, setTarget] = useState(readLocalTarget)
 
   useEffect(() => {
     if (!user) return

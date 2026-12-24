@@ -7,6 +7,7 @@
  * pairs the two at submit time so the dashboard never has to re-fetch whole
  * tests to explain a result.
  */
+import { msg } from '../../i18n/translate.js'
 
 /**
  * Canonical, candidate-facing name for a question group.
@@ -23,34 +24,34 @@ export function questionTypeLabel(group) {
   const instr = (group?.instructions ?? '').toLowerCase()
 
   switch (type) {
-    case 'true_false_notgiven': return 'True / False / Not Given'
-    case 'yes_no_notgiven':     return 'Yes / No / Not Given'
-    case 'multiple_choice':     return 'Multiple choice'
+    case 'true_false_notgiven': return msg('True / False / Not Given')
+    case 'yes_no_notgiven':     return msg('Yes / No / Not Given')
+    case 'multiple_choice':     return msg('Multiple choice')
     case 'multiple_choice_multi':
-    case 'choose_two':          return 'Choose TWO letters'
-    case 'short_answer':        return 'Short answer'
+    case 'choose_two':          return msg('Choose TWO letters')
+    case 'short_answer':        return msg('Short answer')
     case 'matching': {
-      if (instr.includes('heading')) return 'Matching headings'
+      if (instr.includes('heading')) return msg('Matching headings')
       if (instr.includes('which paragraph') || instr.includes('which section')) {
-        return 'Matching information'
+        return msg('Matching information')
       }
-      if (instr.includes('ending')) return 'Sentence endings'
-      return 'Matching features'
+      if (instr.includes('ending')) return msg('Sentence endings')
+      return msg('Matching features')
     }
     case 'completion': {
       if (Array.isArray(group?.wordBank) && group.wordBank.length > 0) {
-        return 'Summary (word bank)'
+        return msg('Summary (word bank)')
       }
-      if (group?.summaryText) return 'Summary completion'
-      if (instr.includes('table'))      return 'Table completion'
-      if (instr.includes('flow-chart')) return 'Flow-chart completion'
-      if (instr.includes('diagram'))    return 'Diagram labelling'
-      if (instr.includes('sentence'))   return 'Sentence completion'
-      if (instr.includes('note'))       return 'Note completion'
-      return 'Completion'
+      if (group?.summaryText) return msg('Summary completion')
+      if (instr.includes('table'))      return msg('Table completion')
+      if (instr.includes('flow-chart')) return msg('Flow-chart completion')
+      if (instr.includes('diagram'))    return msg('Diagram labelling')
+      if (instr.includes('sentence'))   return msg('Sentence completion')
+      if (instr.includes('note'))       return msg('Note completion')
+      return msg('Completion')
     }
     default:
-      return 'Other'
+      return msg('Other')
   }
 }
 
@@ -88,7 +89,7 @@ export function summariseByType(content, perQuestion) {
   const tally = new Map()
 
   for (const entry of perQuestion ?? []) {
-    const type = index.get(entry?.number) ?? 'Other'
+    const type = index.get(entry?.number) ?? msg('Other')
     const row = tally.get(type) ?? { type, correct: 0, total: 0 }
     row.total += 1
     if (entry?.correct) row.correct += 1

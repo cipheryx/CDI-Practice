@@ -205,16 +205,15 @@
     border-right: none;
     border-bottom: 2px solid var(--color-border);
     flex-shrink: 0;
-    max-height: 45vh;
   }
 
   .wt2-editor-col {
-    flex: none;
+    flex: 1 0 auto;
     min-height: 300px;
   }
 
   .wt2-textarea {
-    flex: none;
+    flex: 1 0 auto;
     min-height: 220px;
   }
 }

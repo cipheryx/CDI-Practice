@@ -1,16 +1,19 @@
+import { useLanguage } from '../i18n/LanguageContext'
+
 /**
  * Live requirement list shown under the password field while a new password
  * is being typed. Each rule ticks green the moment it's satisfied.
  */
 export function PasswordChecklist({ checks }) {
+  const { t } = useLanguage()
   return (
-    <ul className="pw-checklist" aria-label="Password requirements">
+    <ul className="pw-checklist" aria-label={t('Password requirements')}>
       {checks.map(c => (
         <li key={c.id} className={'pw-check' + (c.passed ? ' is-met' : '')}>
           <span className="pw-check-mark" aria-hidden="true">
             {c.passed ? <TickIcon /> : <DotIcon />}
           </span>
-          {c.label}
+          {t(c.label)}
         </li>
       ))}
     </ul>

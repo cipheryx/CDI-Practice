@@ -1,4 +1,6 @@
 import { useId, useState } from 'react'
+import { useLanguage } from '../../i18n/LanguageContext'
+import { msg } from '../../i18n/translate'
 import './charts.css'
 
 /**
@@ -14,11 +16,12 @@ const PAD = { top: 16, right: 52, bottom: 28, left: 30 }
 const VB = { w: 640, h: 220 }
 
 const SERIES = [
-  { key: 'reading',   label: 'Reading',   color: 'var(--chart-reading)' },
-  { key: 'listening', label: 'Listening', color: 'var(--chart-listening)' },
+  { key: 'reading',   label: msg('Reading'),   color: 'var(--chart-reading)' },
+  { key: 'listening', label: msg('Listening'), color: 'var(--chart-listening)' },
 ]
 
 export default function BandTrendChart({ trend, target = null }) {
+  const { t, formatDate } = useLanguage()
   const gid = useId()
   const [hover, setHover] = useState(null)
 
@@ -55,13 +58,13 @@ export default function BandTrendChart({ trend, target = null }) {
         {present.map(s => (
           <span className="chart-legend-item" role="listitem" key={s.key}>
             <span className="chart-swatch" style={{ background: s.color }} aria-hidden="true" />
-            {s.label}
+            {t(s.label)}
           </span>
         ))}
         {target != null && (
           <span className="chart-legend-item chart-legend-item--target" role="listitem">
             <span className="chart-swatch chart-swatch--target" aria-hidden="true" />
-            Target {target}
+            {t('Target')} {target}
           </span>
         )}
       </div>
@@ -71,9 +74,9 @@ export default function BandTrendChart({ trend, target = null }) {
         className="chart-svg"
         role="img"
         aria-label={
-          `Band achieved over successive tests. ` +
+          `${t('Band over time')}. ` +
           present.map(s =>
-            `${s.label}: ${trend[s.key].map(p => p.band).join(', ')}.`
+            `${t(s.label)}: ${trend[s.key].map(p => p.band).join(', ')}.`
           ).join(' ')
         }
       >
@@ -112,7 +115,7 @@ export default function BandTrendChart({ trend, target = null }) {
                   cx={x(p.date)} cy={y(p.band)} r="4.5"
                   fill={s.color}
                   stroke="var(--color-card)" strokeWidth="2"
-                  onMouseEnter={() => setHover({ s: s.label, ...p, cx: x(p.date), cy: y(p.band) })}
+                  onMouseEnter={() => setHover({ s: t(s.label), ...p, cx: x(p.date), cy: y(p.band) })}
                   onMouseLeave={() => setHover(null)}
                 />
               ))}
@@ -121,7 +124,7 @@ export default function BandTrendChart({ trend, target = null }) {
                 x={x(last.date) + 10} y={y(last.band) + 4}
                 className="chart-endlabel" fill={s.color}
               >
-                {s.label}
+                {t(s.label)}
               </text>
             </g>
           )
@@ -139,22 +142,22 @@ export default function BandTrendChart({ trend, target = null }) {
 
       <figcaption className="chart-caption" aria-live="polite">
         {hover
-          ? `${hover.s} · band ${hover.band} · ${new Date(hover.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
-          : 'Each point is one completed test, oldest first.'}
+          ? `${hover.s} · ${t('Band')} ${hover.band} · ${formatDate(hover.date, { day: 'numeric', month: 'short' })}`
+          : t('Each point is one completed test, oldest first.')}
       </figcaption>
 
       {/* Table view — the chart is never the only way to read the data */}
       <details className="chart-table">
-        <summary>View as table</summary>
+        <summary>{t('View as table')}</summary>
         <table>
           <thead>
-            <tr><th scope="col">Module</th><th scope="col">Date</th><th scope="col">Band</th></tr>
+            <tr><th scope="col">{t('Module')}</th><th scope="col">{t('Date')}</th><th scope="col">{t('Band')}</th></tr>
           </thead>
           <tbody>
             {present.flatMap(s => trend[s.key].map(p => (
               <tr key={`${s.key}-${p.id}`}>
-                <td>{s.label}</td>
-                <td>{new Date(p.date).toLocaleDateString('en-GB')}</td>
+                <td>{t(s.label)}</td>
+                <td>{formatDate(p.date)}</td>
                 <td className="num">{p.band}</td>
               </tr>
             )))}

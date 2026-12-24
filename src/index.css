@@ -6,11 +6,11 @@
 
 :root {
   /* ═══ TYPE ═══
-     Newsreader carries voice (marketing headlines, brand).
+     Geologica carries voice (headlines, brand); it covers Latin, Uzbek and Cyrillic.
      IBM Plex Sans is the instrument face — UI, exam chrome, body.
      IBM Plex Mono is reserved for measured values: bands, timers, counts. */
   --font: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-display: 'Geologica', 'IBM Plex Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Type scale (1.25 major third, 16px base) */
@@ -24,29 +24,36 @@
   --t-3xl:  3rem;
   --t-4xl:  4rem;
 
+  /* ── Field: the ink ground; brass: the one accent on it ── */
+  --field: #171C48;
+  --field-deep: #10143A;
+  --field-text-dim: rgba(255, 255, 255, 0.76);
+  --hl: #E3B355;
+  --on-hl: #171A35;
+
   /* ── Core palette ── */
-  --color-primary: #1E4FA1;
-  --color-primary-dark: #17407F;
+  --color-primary: #3539A6;
+  --color-primary-dark: #282B85;
   /* Foreground that sits on --color-primary. Flips in dark mode, where the
      primary lightens and white text would fall below contrast. */
   --color-on-primary: #ffffff;
-  --color-accent: #E7EFFB;
-  --color-text: #101B2D;
-  --color-text-muted: #566276;
-  --color-bg: #F2F5F9;
+  --color-accent: #E9EBF7;
+  --color-text: #171A35;
+  --color-text-muted: #585D79;
+  --color-bg: #F5F6FA;
   --color-white: #ffffff;
-  --color-border: #D3DBE6;
+  --color-border: #DDE0EB;
 
   /* ── Ink: the deep ground used by hero / auth / footer ── */
-  --ink:    #0A1424;
-  --ink-2:  #111F35;
-  --ink-3:  #1B2C46;
+  --ink:    #141738;
+  --ink-2:  #1C2050;
+  --ink-3:  #282D66;
   --ink-rule: rgba(255, 255, 255, 0.10);
   --ink-text: rgba(255, 255, 255, 0.94);
   --ink-text-dim: rgba(255, 255, 255, 0.60);
 
   /* Hairline rule — the tick colour of the band scale */
-  --rule: #C9D3E0;
+  --rule: #DDE0EB;
 
   /* ── Chart series ──
      Categorical, assigned by entity (never by rank) so a filter that changes
@@ -62,31 +69,31 @@
 
   --radius-sm: 6px;
   --radius: 10px;
-  --radius-lg: 16px;
+  --radius-lg: 14px;
 
   --shadow-sm: 0 1px 2px rgba(16, 27, 45, 0.06);
   --shadow: 0 2px 12px rgba(16, 27, 45, 0.08);
   --shadow-lg: 0 18px 48px -12px rgba(10, 20, 36, 0.28);
 
   /* ── Gold accent (achievement) ── */
-  --color-gold: #C4870B;
-  --color-gold-light: #FEF3C7;
+  --color-gold: #80590B;
+  --color-gold-light: #F7EDD6;
 
   /* ── Card / surface roles ── */
   --color-card: #ffffff;
-  --color-card-alt: #F4F7FD;
-  --color-card-3: #E8EEFF;
-  --color-review-bg: #F2F5FB;
+  --color-card-alt: #F7F8FC;
+  --color-card-3: #ECEEF7;
+  --color-review-bg: #F5F6FA;
 
   /* ── Extended text shades ── */
-  --color-text-dark: #111111;
-  --color-text-medium: #333333;
-  --color-text-dim: #555555;
-  --color-text-faint: #666666;
+  --color-text-dark: #171A35;
+  --color-text-medium: #31354F;
+  --color-text-dim: #54596F;
+  --color-text-faint: #62677F;
 
   /* ── Decorative / table borders ── */
-  --color-border-blue: #d0daf0;
-  --color-border-table: #e8edf5;
+  --color-border-blue: #D3D7E8;
+  --color-border-table: #E5E7F0;
 
   /* ── Flag button ── */
   --color-flag-bg: #ffffff;
@@ -107,13 +114,13 @@
   --color-pal-flagged: #d97706;
 
   /* ── Band score cards ── */
-  --color-band-default-bg: #f0f5ff;
+  --color-band-default-bg: #ECEEF7;
   --color-band-high-bg: #d1fae5;
-  --color-band-high: #059669;
+  --color-band-high: #047052;
   --color-band-mid-bg: #fef3c7;
-  --color-band-mid: #d97706;
+  --color-band-mid: #92500A;
   --color-band-low-bg: #fee2e2;
-  --color-band-low: #dc2626;
+  --color-band-low: #B91C1C;
 
   /* ── Evidence highlights ── */
   --color-ev-correct: #bbf7d0;
@@ -121,12 +128,12 @@
   --color-ev-mixed: #fef9c3;
 
   /* ── Skill tags ── */
-  --color-skill-reading-bg: #dbeafe;
-  --color-skill-reading: #1e40af;
-  --color-skill-listening-bg: #d1fae5;
-  --color-skill-listening: #065f46;
-  --color-skill-writing-bg: #fef3c7;
-  --color-skill-writing: #92400e;
+  --color-skill-reading-bg: #ECEEF9;
+  --color-skill-reading: #3539A6;
+  --color-skill-listening-bg: #E4F1ED;
+  --color-skill-listening: #0B6654;
+  --color-skill-writing-bg: #F8EBE6;
+  --color-skill-writing: #A23F27;
 
   /* ── Status badges (correct / wrong) ── */
   --color-badge-correct-bg: #d1fae5;
@@ -168,7 +175,7 @@
 
   /* ── Review popover ── */
   --color-popover-bg: #ffffff;
-  --color-popover-header-bg: #f0f4ff;
+  --color-popover-header-bg: #F1F2F9;
   --color-popover-paraphrase-bg: #faf5ff;
   --color-popover-paraphrase: #6d28d9;
 }
@@ -176,24 +183,28 @@
 /* ── Dark mode overrides ─────────────────────────────────────── */
 
 [data-theme="dark"] {
-  --color-primary: #6AA3EE;
-  --color-primary-dark: #4d8ede;
-  --color-on-primary: #08111F;
-  --color-accent: #1c2d4a;
-  --color-text: #E5EBF3;
-  --color-text-muted: #94a3b8;
-  --color-bg: #0B111C;
-  --color-border: #2A3547;
+  color-scheme: dark;
+  --field: #1A1F4B;
+  --field-deep: #12153A;
+
+  --color-primary: #A9B0F2;
+  --color-primary-dark: #C4C9F8;
+  --color-on-primary: #111328;
+  --color-accent: #272C56;
+  --color-text: #ECEDF7;
+  --color-text-muted: #A8ACC8;
+  --color-bg: #0E1021;
+  --color-border: #2C3052;
 
   /* Ink stays the ground in dark too, one step deeper than the page */
-  --ink:    #070E1A;
-  --ink-2:  #0F1B2C;
-  --ink-3:  #1A2840;
+  --ink:    #0A0C1A;
+  --ink-2:  #151832;
+  --ink-3:  #212548;
   --ink-rule: rgba(255, 255, 255, 0.09);
   --ink-text: rgba(255, 255, 255, 0.92);
   --ink-text-dim: rgba(255, 255, 255, 0.55);
 
-  --rule: #2A3547;
+  --rule: #282C4C;
 
   /* Dark chart steps are re-selected against the dark surface, not flipped:
      the blue lightens one step (a naive lighten of both failed the lightness
@@ -207,20 +218,20 @@
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 18px 48px -12px rgba(0, 0, 0, 0.7);
 
-  --color-card: #1e2433;
-  --color-card-alt: #252d3d;
-  --color-card-3: #1a2540;
-  --color-review-bg: #0f1117;
+  --color-card: #161930;
+  --color-card-alt: #1C203B;
+  --color-card-3: #262A4A;
+  --color-review-bg: #0E1021;
 
-  --color-text-dark: #f1f5f9;
-  --color-text-medium: #cbd5e1;
-  --color-text-dim: #94a3b8;
-  --color-text-faint: #64748b;
+  --color-text-dark: #F3F4FB;
+  --color-text-medium: #D2D5E8;
+  --color-text-dim: #A8ACC8;
+  --color-text-faint: #9297B6;
 
-  --color-border-blue: #2d3a52;
-  --color-border-table: #1f2938;
+  --color-border-blue: #343960;
+  --color-border-table: #262A48;
 
-  --color-flag-bg: #1e2433;
+  --color-flag-bg: #1C203B;
   --color-flag-hover-bg: #3d2e0a;
   --color-flag-hover-border: #d97706;
   --color-flag-hover-text: #fbbf24;
@@ -235,7 +246,7 @@
   --color-pal-answered: #16a34a;
   --color-pal-flagged: #d97706;
 
-  --color-band-default-bg: #1a2540;
+  --color-band-default-bg: #242950;
   --color-band-high-bg: #052e16;
   --color-band-high: #34d399;
   --color-band-mid-bg: #292006;
@@ -243,16 +254,16 @@
   --color-band-low-bg: #2d1212;
   --color-band-low: #f87171;
 
-  --color-ev-correct: #1e8047;
-  --color-ev-wrong: #9e1c1c;
-  --color-ev-mixed: #8a5210;
+  --color-ev-correct: #17603A;
+  --color-ev-wrong: #8A1F1F;
+  --color-ev-mixed: #734410;
 
-  --color-skill-reading-bg: #1e3a5f;
-  --color-skill-reading: #93c5fd;
-  --color-skill-listening-bg: #052e16;
-  --color-skill-listening: #6ee7b7;
-  --color-skill-writing-bg: #292006;
-  --color-skill-writing: #fcd34d;
+  --color-skill-reading-bg: #242A55;
+  --color-skill-reading: #B3B9F7;
+  --color-skill-listening-bg: #143A33;
+  --color-skill-listening: #7AD3B8;
+  --color-skill-writing-bg: #472720;
+  --color-skill-writing: #F0A38E;
 
   --color-badge-correct-bg: #052e16;
   --color-badge-correct: #6ee7b7;
@@ -286,13 +297,13 @@
   --color-error-border: #991b1b;
   --color-error: #fca5a5;
 
-  --color-popover-bg: #1e2433;
-  --color-popover-header-bg: #1a2540;
+  --color-popover-bg: #1C203B;
+  --color-popover-header-bg: #262A4A;
   --color-popover-paraphrase-bg: #1d1040;
   --color-popover-paraphrase: #a78bfa;
 
-  --color-gold: #F59E0B;
-  --color-gold-light: #292006;
+  --color-gold: #E3B355;
+  --color-gold-light: #3A311C;
 }
 
 html,
@@ -309,6 +320,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
+
+/* Slim, themed scrollbars instead of the browser's grey slabs */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text) 28%, transparent) transparent; }
 
 /* Measured values — bands, timers, question counts — are always mono and
    tabular so digits hold their column when they change. */
@@ -380,7 +394,7 @@ button {
 .btn-primary:hover {
   background: var(--color-primary-dark);
   color: var(--color-on-primary);
-  box-shadow: 0 6px 18px -6px rgba(30, 79, 161, 0.55);
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--color-primary) 60%, transparent);
 }
 
 .btn-outline {
@@ -465,7 +479,7 @@ button {
 
 .theme-toggle:hover {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.15);
+  background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
 .theme-toggle--page {
@@ -490,6 +504,7 @@ button {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -501,31 +516,22 @@ button {
 [data-reduce-motion="on"] *::before,
 [data-reduce-motion="on"] *::after {
   animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
 
-/* ── Logo mark fills ─────────────────────────────────────────────────────── */
+/* ── Logo mark ───────────────────────────────────────────────────────────── */
 
-/* C shape — stroke-based arc; fill must be none */
-.logo-mark .lm-c        { stroke: #111111; fill: none; }
-.logo-mark--inv .lm-c   { stroke: #ffffff; fill: none; }
+.logo-mark { flex-shrink: 0; }
+.logo-mark .lm-seg  { stroke: var(--color-primary); }
+.logo-mark .lm-goal { stroke: #B98524; }
+.logo-mark--inv .lm-seg { stroke: #fff; }
+.logo-mark--inv .lm-goal,
+[data-theme="dark"] .logo-mark .lm-goal { stroke: var(--hl); }
 
-/* Bars — standard palette */
-.logo-mark .lm-r { fill: #1E40AF; }
-.logo-mark .lm-l { fill: #059669; }
-.logo-mark .lm-w { fill: #C4870B; }
-
-/* Inverted — for dark backgrounds (nav, hero, slides) */
-.logo-mark--inv .lm-r { fill: #60A5FA; }
-.logo-mark--inv .lm-l { fill: #34D399; }
-.logo-mark--inv .lm-w { fill: #FBBF24; }
-
-/* Dark mode: non-inv marks on dark card backgrounds */
-[data-theme="dark"] .logo-mark:not(.logo-mark--inv) .lm-c { stroke: #f1f5f9; fill: none; }
-[data-theme="dark"] .logo-mark:not(.logo-mark--inv) .lm-r { fill: #60A5FA; }
-[data-theme="dark"] .logo-mark:not(.logo-mark--inv) .lm-l { fill: #34D399; }
-[data-theme="dark"] .logo-mark:not(.logo-mark--inv) .lm-w { fill: #FBBF24; }
+a:hover > .logo-mark path { animation: lm-tick 0.5s ease both; animation-delay: calc(var(--i) * 40ms); }
+@keyframes lm-tick { 0% { opacity: 1; } 35% { opacity: 0.2; } 100% { opacity: 1; } }
 
 /* ── Student highlights ──────────────────────────────────────────────────── */
 
@@ -556,7 +562,7 @@ mark.hl {
   border: none;
   border-radius: 6px;
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 0.75rem;
   padding: 0;
   line-height: 1;

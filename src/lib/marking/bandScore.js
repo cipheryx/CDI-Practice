@@ -57,3 +57,16 @@ export function overallBand(bands) {
   const mean = bands.reduce((sum, b) => sum + b, 0) / bands.length
   return roundToHalfBand(mean)
 }
+
+/**
+ * The lowest raw score that reaches a band.
+ *
+ * @param {number} band
+ * @param {string} variant - same variants as rawToBand
+ * @returns {number} integer 0–40
+ */
+export function rawNeededFor(band, variant) {
+  const table = TABLES[String(variant).toLowerCase()]
+  if (!table) throw new Error(`Unknown variant: "${variant}"`)
+  return table.findIndex(b => b >= band)
+}

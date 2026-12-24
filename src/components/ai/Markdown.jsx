@@ -24,7 +24,9 @@ function renderInline(text, keyBase) {
 
 const HEADING = /^\s{0,3}(#{1,6})\s+(.*)$/
 const UNORDERED = /^\s*[-*]\s+(.*)$/
-const ORDERED = /^\s*\d+\.\s+(.*)$/
+const ORDERED = /^\s*(\d+)[.)]\s+(.*)$/
+const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/
+const QUOTE = /^\s*>\s?(.*)$/
 
 export function Markdown({ text }) {
   const lines = String(text ?? '').replace(/\r/g, '').split('\n')
@@ -35,6 +37,22 @@ export function Markdown({ text }) {
     const line = lines[i]
 
     if (!line.trim()) { i++; continue }
+
+    if (RULE.test(line)) {
+      blocks.push(<hr key={`hr${i}`} />)
+      i++
+      continue
+    }
+
+    if (QUOTE.test(line)) {
+      const quoted = []
+      while (i < lines.length && QUOTE.test(lines[i])) {
+        quoted.push(<p key={`q${i}`}>{renderInline(lines[i].match(QUOTE)[1], `q${i}`)}</p>)
+        i++
+      }
+      blocks.push(<blockquote key={`bq${i}`}>{quoted}</blockquote>)
+      continue
+    }
 
     const heading = line.match(HEADING)
     if (heading) {
@@ -55,11 +73,12 @@ export function Markdown({ text }) {
 
     if (ORDERED.test(line)) {
       const items = []
+      const start = Number(line.match(ORDERED)[1])
       while (i < lines.length && ORDERED.test(lines[i])) {
-        items.push(<li key={`oli${i}`}>{renderInline(lines[i].match(ORDERED)[1], `oli${i}`)}</li>)
+        items.push(<li key={`oli${i}`}>{renderInline(lines[i].match(ORDERED)[2], `oli${i}`)}</li>)
         i++
       }
-      blocks.push(<ol key={`ol${i}`}>{items}</ol>)
+      blocks.push(<ol key={`ol${i}`} start={start}>{items}</ol>)
       continue
     }
 
@@ -70,7 +89,9 @@ export function Markdown({ text }) {
       lines[i].trim() &&
       !HEADING.test(lines[i]) &&
       !UNORDERED.test(lines[i]) &&
-      !ORDERED.test(lines[i])
+      !ORDERED.test(lines[i]) &&
+      !RULE.test(lines[i]) &&
+      !QUOTE.test(lines[i])
     ) {
       para.push(lines[i])
       i++

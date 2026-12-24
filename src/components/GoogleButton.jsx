@@ -2,7 +2,7 @@
  * Google sign-in button. Uses the official four-colour "G" mark so it reads as
  * a real Google control, with our own outline-button chrome around it.
  */
-export function GoogleButton({ onClick, disabled = false, label = 'Continue with Google' }) {
+export function GoogleButton({ onClick, disabled = false, label }) {
   return (
     <button type="button" className="google-btn" onClick={onClick} disabled={disabled}>
       <GoogleG />

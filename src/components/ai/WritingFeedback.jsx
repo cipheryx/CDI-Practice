@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { getWritingFeedback } from '../../lib/ai/aiClient'
+import { useCoach } from '../../context/CoachContext'
+import { essayMaterial } from '../../lib/ai/coachContext'
+import { useLanguage } from '../../i18n/LanguageContext'
 import './WritingFeedback.css'
 
 function bandClass(band) {
@@ -16,14 +19,22 @@ function bandClass(band) {
  * a few concrete corrections.
  */
 export function WritingFeedback({ task, promptText, essay, minWords, onResult }) {
+  const { t, language } = useLanguage()
   const [state, setState] = useState('idle') // idle | loading | done | error
   const [feedback, setFeedback] = useState(null)
   const [error, setError] = useState('')
+  const { askInPanel } = useCoach()
+
+  function discuss() {
+    askInPanel(t('Let’s talk about my answer. What should I fix first, and how?'), {
+      material: essayMaterial({ task, promptText, essay, feedback }),
+    })
+  }
 
   async function run() {
     setState('loading'); setError('')
     try {
-      const fb = await getWritingFeedback({ task, promptText, essay, minWords })
+      const fb = await getWritingFeedback({ task, promptText, essay, minWords, language })
       setFeedback(fb)
       setState('done')
       onResult?.(fb)
@@ -37,24 +48,27 @@ export function WritingFeedback({ task, promptText, essay, minWords, onResult })
     <div className="aiwf-card">
       <div className="aiwf-head">
         <div>
-          <h2 className="aiwf-title">AI feedback</h2>
-          <p className="aiwf-sub">An examiner-style practice assessment against the four IELTS criteria.</p>
+          <h2 className="aiwf-title">{t('AI feedback')}</h2>
+          <p className="aiwf-sub">{t('An examiner-style practice assessment against the four IELTS criteria.')}</p>
         </div>
-        {state !== 'done' && (
-          <button className="btn btn-primary aiwf-run" onClick={run} disabled={state === 'loading'}>
-            {state === 'loading' ? 'Assessing…' : 'Get AI feedback'}
-          </button>
-        )}
+        <div className="aiwf-actions">
+          <button className="btn btn-outline" onClick={discuss}>{t('Discuss with the coach')}</button>
+          {state !== 'done' && (
+            <button className="btn btn-primary aiwf-run" onClick={run} disabled={state === 'loading'}>
+              {state === 'loading' ? t('Assessing…') : t('Get AI feedback')}
+            </button>
+          )}
+        </div>
       </div>
 
       {state === 'loading' && (
-        <p className="aiwf-loading" aria-live="polite">Reading your response and marking it — about 10 seconds…</p>
+        <p className="aiwf-loading" aria-live="polite">{t('Reading your response and marking it — up to 30 seconds…')}</p>
       )}
 
       {state === 'error' && (
         <div className="aiwf-error" role="alert">
-          <p>{error}</p>
-          <button className="btn btn-outline" onClick={run}>Try again</button>
+          <p>{t(error)}</p>
+          <button className="btn btn-outline" onClick={run}>{t('Try again')}</button>
         </div>
       )}
 
@@ -63,7 +77,7 @@ export function WritingFeedback({ task, promptText, essay, minWords, onResult })
           <div className="aiwf-band-row">
             <div className={`aiwf-band ${bandClass(feedback.estimatedBand)}`}>
               <span className="aiwf-band-num num">{feedback.estimatedBand}</span>
-              <span className="aiwf-band-lab">estimated band</span>
+              <span className="aiwf-band-lab">{t('estimated band')}</span>
             </div>
             {feedback.summary && <p className="aiwf-summary">{feedback.summary}</p>}
           </div>
@@ -83,13 +97,13 @@ export function WritingFeedback({ task, promptText, essay, minWords, onResult })
           <div className="aiwf-cols">
             {feedback.strengths?.length > 0 && (
               <div className="aiwf-list aiwf-list--good">
-                <h3>What worked</h3>
+                <h3>{t('What worked')}</h3>
                 <ul>{feedback.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul>
               </div>
             )}
             {feedback.improvements?.length > 0 && (
               <div className="aiwf-list aiwf-list--work">
-                <h3>Focus next on</h3>
+                <h3>{t('Focus next on')}</h3>
                 <ul>{feedback.improvements.map((s, i) => <li key={i}>{s}</li>)}</ul>
               </div>
             )}
@@ -97,7 +111,7 @@ export function WritingFeedback({ task, promptText, essay, minWords, onResult })
 
           {feedback.corrections?.length > 0 && (
             <div className="aiwf-corrections">
-              <h3>Sentence upgrades</h3>
+              <h3>{t('Sentence upgrades')}</h3>
               {feedback.corrections.map((c, i) => (
                 <div className="aiwf-corr" key={i}>
                   <p className="aiwf-corr-from">{c.original}</p>
@@ -109,7 +123,7 @@ export function WritingFeedback({ task, promptText, essay, minWords, onResult })
           )}
 
           <p className="aiwf-disclaimer">
-            This is an AI practice estimate to guide your revision — not an official IELTS score.
+            {t('This is an AI practice estimate to guide your revision — not an official IELTS score.')}
           </p>
         </div>
       )}

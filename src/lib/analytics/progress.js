@@ -87,6 +87,19 @@ export function accuracyByType(attempts) {
 }
 
 /**
+ * The single weakest task type, with the skill it belongs to. The same type
+ * (multiple choice, say) appears in both papers, so each is tallied apart.
+ *
+ * @returns {{skill: string, type: string, correct: number, total: number, accuracy: number}|null}
+ */
+export function weakestFocus(attempts, skills = ['reading', 'listening']) {
+  return skills
+    .flatMap(skill =>
+      accuracyByType((attempts ?? []).filter(a => a?.skill === skill)).map(row => ({ ...row, skill })))
+    .sort((a, b) => a.accuracy - b.accuracy || b.total - a.total)[0] ?? null
+}
+
+/**
  * Consecutive days, counting back from today, on which at least one test was
  * submitted. Today not yet practised does not break a streak that ran to
  * yesterday — the day is still in progress.

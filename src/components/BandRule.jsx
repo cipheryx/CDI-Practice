@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageContext'
 import './BandRule.css'
 
 const BANDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -12,6 +13,7 @@ const pct = band => (band / 9) * 100
  * than decorating the page.
  */
 export default function BandRule({ current = null, target = null, predicted = null, size = 'lg' }) {
+  const { t } = useLanguage()
   const reached = current != null && target != null && current >= target
   // Only draw the projection when it says something new — ahead of where you
   // are now and not already at the target.
@@ -51,7 +53,7 @@ export default function BandRule({ current = null, target = null, predicted = nu
         {/* Target marker */}
         {target != null && (
           <div className="brule-target" style={{ left: `${pct(target)}%` }}>
-            <span className="brule-flag num">Target {target}</span>
+            <span className="brule-flag num">{t('Target')} {target}</span>
           </div>
         )}
 

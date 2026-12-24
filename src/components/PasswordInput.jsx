@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLanguage } from '../i18n/LanguageContext'
 import './PasswordInput.css'
 
 /**
@@ -6,6 +7,7 @@ import './PasswordInput.css'
  * underlying <input>, so it drops in wherever a plain password input was used.
  */
 export function PasswordInput({ id, value, onChange, className = '', ...rest }) {
+  const { t } = useLanguage()
   const [visible, setVisible] = useState(false)
 
   return (
@@ -21,9 +23,9 @@ export function PasswordInput({ id, value, onChange, className = '', ...rest }) 
         type="button"
         className="pw-toggle"
         onClick={() => setVisible(v => !v)}
-        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-label={visible ? t('Hide password') : t('Show password')}
         aria-pressed={visible}
-        title={visible ? 'Hide password' : 'Show password'}
+        title={visible ? t('Hide password') : t('Show password')}
         tabIndex={-1}
       >
         {visible ? <EyeOff /> : <Eye />}

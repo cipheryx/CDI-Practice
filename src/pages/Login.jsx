@@ -1,15 +1,20 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { LanguageSwitch } from '../components/LanguageSwitch'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Logo } from '../components/Logo'
+import { Scene3D } from '../components/Scene3D'
+import { BandDial } from '../components/BandDial'
 import { GoogleButton } from '../components/GoogleButton'
 import { PasswordInput } from '../components/PasswordInput'
 import { PasswordChecklist } from '../components/PasswordChecklist'
 import { evaluatePassword, firstPasswordProblem } from '../lib/passwordPolicy'
+import { useLanguage } from '../i18n/LanguageContext'
 import './Login.css'
 
 export default function Login() {
+  const { t } = useLanguage()
   const [searchParams] = useSearchParams()
   const mode = searchParams.get('mode') // 'signup' | 'reset' | null (sign in)
   const isSignUp = mode === 'signup'
@@ -43,7 +48,7 @@ export default function Login() {
       try {
         const { error } = await sendPasswordReset(email)
         if (error) setError(error.message)
-        else setMessage('Check your email for a link to reset your password.')
+        else setMessage(t('Check your email for a link to reset your password.'))
       } finally {
         setSubmitting(false)
       }
@@ -61,7 +66,7 @@ export default function Login() {
       if (isSignUp) {
         const { error } = await signUp(email, password, displayName)
         if (error) setError(error.message)
-        else setMessage('Account created! Check your email for a confirmation link, then sign in.')
+        else setMessage(t('Account created! Check your email for a confirmation link, then sign in.'))
       } else {
         const { error } = await signIn(email, password)
         if (error) setError(error.message)
@@ -78,49 +83,42 @@ export default function Login() {
     if (error) { setError(error.message); setGoogleBusy(false) }
   }
 
-  const title = isReset ? 'Reset your password' : isSignUp ? 'Create your account' : 'Sign in'
+  const title = isReset ? t('Reset your password') : isSignUp ? t('Create your account') : t('Sign in')
   const sub = isReset
-    ? 'We’ll email you a secure link to set a new one.'
+    ? t('We’ll email you a secure link to set a new one.')
     : isSignUp
-      ? 'Free, and no card. Your first band score in about an hour.'
-      : 'Pick up where you left off.'
+      ? t('Free, and no card. Your first band score in about an hour.')
+      : t('Pick up where you left off.')
 
   const pwEval = isSignUp ? evaluatePassword(password, { email, name: displayName }) : null
 
   return (
     <div className="login-page">
-      {/* ── Brand panel: carries the band rule through from the landing page ── */}
+      {/* ── Brand panel: carries the band dial through from the landing page ── */}
       <aside className="login-aside on-ink">
-        <Link to="/" className="login-home-logo" aria-label="Go to home page">
+        <Link to="/" className="login-home-logo" aria-label={t('Go to home page')}>
           <Logo size={26} className="logo-mark--inv" />
           <span className="login-wordmark">CDI Practice</span>
         </Link>
 
         <div className="login-aside-body">
-          <p className="login-aside-kicker num">Computer-delivered IELTS</p>
           <p className="login-aside-line">
-            Every answer marked against the passage line that proves it.
+            {t('Every answer marked against the line that proves it.')}
           </p>
+        </div>
 
-          <div className="login-rule" aria-hidden="true">
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((b, i) => (
-              <div className="login-tick-group" key={b}>
-                <span className="login-tick login-tick--major" />
-                <span className="login-tick-label num">{b}</span>
-                {i < 9 && <span className="login-tick login-tick--minor" />}
-              </div>
-            ))}
-            <div className="login-rule-target" />
-          </div>
+        <div className="login-dial">
+          <Scene3D scene="dial" value={7} fallback={<BandDial className="dial--field dial--intro" value={7} />} />
         </div>
 
         <p className="login-aside-foot">
-          Authentic Cambridge material · Reading, Listening &amp; Writing
+          {t('Authentic Cambridge material · Reading, Listening & Writing')}
         </p>
       </aside>
 
       {/* ── Form panel ────────────────────────────────────────────────────── */}
       <main className="login-main">
+        <LanguageSwitch className="login-lang" />
         <ThemeToggle className="theme-toggle--page" />
 
         <div className="login-form-wrap">
@@ -136,7 +134,7 @@ export default function Login() {
                 aria-selected={!isSignUp}
                 className={'login-tab' + (!isSignUp ? ' active' : '')}
               >
-                Sign in
+                {t('Sign in')}
               </Link>
               <Link
                 to="/login?mode=signup"
@@ -144,12 +142,12 @@ export default function Login() {
                 aria-selected={isSignUp}
                 className={'login-tab' + (isSignUp ? ' active' : '')}
               >
-                Create account
+                {t('Create account')}
               </Link>
             </div>
           )}
 
-          {error   && <p className="login-error"   role="alert">{error}</p>}
+          {error   && <p className="login-error"   role="alert">{t(error)}</p>}
           {message && <p className="login-success" role="status">{message}</p>}
 
           {/* Google — offered for both sign in and sign up, not password reset */}
@@ -158,29 +156,29 @@ export default function Login() {
               <GoogleButton
                 onClick={handleGoogle}
                 disabled={googleBusy || submitting}
-                label={isSignUp ? 'Sign up with Google' : 'Continue with Google'}
+                label={isSignUp ? t('Sign up with Google') : t('Continue with Google')}
               />
-              <div className="login-divider"><span>or</span></div>
+              <div className="login-divider"><span>{t('or')}</span></div>
             </>
           )}
 
           <form className="login-form" onSubmit={handleSubmit} noValidate>
             {isSignUp && (
               <div className="field">
-                <label htmlFor="displayName">Nickname</label>
+                <label htmlFor="displayName">{t('Nickname')}</label>
                 <input
                   id="displayName"
                   type="text"
                   value={displayName}
                   onChange={e => setDisplayName(e.target.value)}
-                  placeholder="What should we call you?"
+                  placeholder={t('What should we call you?')}
                   autoComplete="nickname"
                 />
               </div>
             )}
 
             <div className="field">
-              <label htmlFor="email">Email address</label>
+              <label htmlFor="email">{t('Email address')}</label>
               <input
                 id="email"
                 type="email"
@@ -195,16 +193,16 @@ export default function Login() {
             {!isReset && (
               <div className="field">
                 <div className="field-label-row">
-                  <label htmlFor="password">Password</label>
+                  <label htmlFor="password">{t('Password')}</label>
                   {!isSignUp && (
-                    <Link to="/login?mode=reset" className="login-forgot">Forgot password?</Link>
+                    <Link to="/login?mode=reset" className="login-forgot">{t('Forgot password?')}</Link>
                   )}
                 </div>
                 <PasswordInput
                   id="password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder={isSignUp ? 'Create a strong password' : 'Your password'}
+                  placeholder={isSignUp ? t('Create a strong password') : t('Your password')}
                   required
                   autoComplete={isSignUp ? 'new-password' : 'current-password'}
                 />
@@ -220,19 +218,19 @@ export default function Login() {
               disabled={submitting || (isSignUp && !pwEval.valid)}
             >
               {submitting
-                ? 'Please wait…'
-                : isReset ? 'Send reset link'
-                : isSignUp ? 'Create account'
-                : 'Sign in'}
+                ? t('Please wait…')
+                : isReset ? t('Send reset link')
+                : isSignUp ? t('Create account')
+                : t('Sign in')}
             </button>
           </form>
 
           <p className="login-hint">
             {isReset
-              ? <Link to="/login">Back to sign in</Link>
+              ? <Link to="/login">{t('Back to sign in')}</Link>
               : isSignUp
-                ? <Link to="/login">Already have an account? Sign in</Link>
-                : <Link to="/login?mode=signup">No account yet? Create one free</Link>
+                ? <Link to="/login">{t('Already have an account? Sign in')}</Link>
+                : <Link to="/login?mode=signup">{t('No account yet? Create one free')}</Link>
             }
           </p>
         </div>

@@ -1,8 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   COACH / STUDY — "are you on track?" answered by the band-rule instrument
-   carrying three points, then one clear thing to do next. Extends the
-   Calibrated system; no new visual language.
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* COACH: the AI conversation first, then the numbers behind it. */
 
 .study {
   display: flex;
@@ -14,19 +10,10 @@
 
 /* ── Head ── */
 
-.study-kicker {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-gold);
-  margin: 0 0 0.7rem;
-}
-
 .study-title {
   font-family: var(--font-display);
   font-size: var(--t-3xl);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.025em;
   color: var(--color-text);
@@ -41,6 +28,32 @@
   max-width: 60ch;
   margin: 0;
 }
+
+/* ── Conversation ── */
+
+.study-coach { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+.study-coach--sided { grid-template-columns: minmax(0, 1fr) 280px; }
+
+.study-chat {
+  height: clamp(500px, calc(100dvh - 13rem), 780px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.study-chat-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: 0.6rem 1.25rem; border-bottom: 1px solid var(--color-border); }
+.study-chat-head h2 { margin: 0; font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; }
+.study-chat .coach-messages { padding: 1.25rem; }
+.study-chat .coach-bubble { max-width: min(68ch, 92%); }
+
+.study-side { display: grid; gap: 1rem; }
+.study-dial-card { padding: 1.25rem; text-align: center; color: #fff; background: var(--field); border-radius: var(--radius-lg); }
+.study-dial { width: min(190px, 70%); margin: 0 auto 0.75rem; }
+.study-dial-num { font-family: var(--font-display); font-size: 2.6rem; font-weight: 600; line-height: 1; }
+.study-dial-card p { margin: 0; font-size: var(--t-sm); line-height: 1.5; color: var(--field-text-dim); }
+.study-focus-link { margin-top: 0.75rem; font-size: var(--t-sm); font-weight: 600; }
 
 /* ── Readiness gauge ── */
 
@@ -136,12 +149,6 @@
 
 /* ── Panels ── */
 
-.study-panels {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 1rem;
-}
-
 .study-panel {
   padding: 1.5rem 1.6rem 1.7rem;
   background: var(--color-card);
@@ -159,11 +166,7 @@
   margin: 0 0 1rem;
 }
 
-/* Focus panel — gold-marked, it's the one recommendation. Flex column so the
-   CTA sits at the bottom edge and the card fills its (equal) height by design
-   rather than leaving a gap. */
 .study-focus {
-  box-shadow: inset 0 2px 0 var(--color-gold);
   display: flex;
   flex-direction: column;
 }
@@ -177,7 +180,7 @@
   gap: 0.75rem;
   font-family: var(--font-display);
   font-size: var(--t-xl);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--color-text);
   margin: 0 0 0.6rem;
@@ -204,7 +207,7 @@
 .study-section-h {
   font-family: var(--font-display);
   font-size: var(--t-lg);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--color-text);
   margin: 0 0 1rem;
@@ -302,7 +305,7 @@
 /* ── Responsive ── */
 
 @media (max-width: 900px) {
-  .study-panels { grid-template-columns: minmax(0, 1fr); }
+  .study-coach--sided { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 560px) {
@@ -310,4 +313,11 @@
   .study-gauge { padding: 1.5rem 1.15rem 1.25rem; }
   .study-result { flex-wrap: wrap; gap: 0.5rem 0.75rem; }
   .study-date { margin-left: 0; width: 100%; order: 5; }
+}
+
+/* Leaves the message box above the phone tab bar */
+@media (max-width: 768px) {
+  .study { gap: 1.25rem; }
+  .study-chat { height: max(400px, calc(100dvh - 20rem)); }
+  .study-chat .coach-messages { padding: 1rem; }
 }

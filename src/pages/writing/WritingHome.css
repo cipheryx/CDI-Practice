@@ -5,7 +5,7 @@
 .wh-page {
   max-width: 760px;
   margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  padding: 0.75rem 0 3rem;
 }
 /* Wide variant for the card-grid lists — fills the screen on laptop. */
 .wh-page--wide { max-width: 1160px; }
@@ -43,7 +43,7 @@
 }
 
 .wh-task-active::after {
-  background: var(--color-gold, #C4870B);
+  background: var(--color-skill-writing);
 }
 
 .wh-task-btn {
@@ -60,22 +60,22 @@
 }
 
 .wh-task-active {
-  border-color: var(--color-gold, #C4870B);
-  background: var(--color-gold-light, #FEF3C7);
+  border-color: var(--color-skill-writing);
+  background: var(--color-skill-writing-bg);
 }
 
 .wh-task-tag {
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--color-gold, #C4870B);
+  color: var(--color-skill-writing);
 }
 
 .wh-task-name {
   font-family: var(--font-display, Georgia, serif);
   font-size: 1.02rem;
-  font-weight: normal;
+  font-weight: 600;
   color: var(--color-text-dark);
   line-height: 1.25;
 }
@@ -89,7 +89,7 @@
 .wh-section-title {
   font-family: var(--font-display, Georgia, serif);
   font-size: 1.15rem;
-  font-weight: normal;
+  font-weight: 600;
   color: var(--color-text-dark);
   margin: 0 0 1rem;
   padding-bottom: 0.6rem;
@@ -113,7 +113,7 @@
   padding: 1.1rem 1.25rem;
   background: var(--color-card);
   border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-gold, #C4870B);
+  border-left: 3px solid var(--color-skill-writing);
   border-radius: 10px;
   transition: background 0.12s, box-shadow 0.12s;
 }
@@ -140,13 +140,13 @@
 
 .wh-chart-badge {
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   padding: 0.18em 0.6em;
   border-radius: 5px;
-  background: var(--color-gold-light, #FEF3C7);
-  color: var(--color-gold, #C4870B);
+  background: var(--color-skill-writing-bg);
+  color: var(--color-skill-writing);
   white-space: nowrap;
 }
 
@@ -176,7 +176,7 @@
 .wh-fulltest-info {
   background: var(--color-card);
   border: 1px solid var(--color-border-blue);
-  border-left: 4px solid var(--color-gold, #C4870B);
+  border-left: 4px solid var(--color-skill-writing);
   border-radius: 12px;
   padding: 1.5rem;
   display: flex;
@@ -228,15 +228,15 @@
 }
 
 .wh-chart-type-pill:hover:not(.wh-chart-type-active) {
-  border-color: var(--color-gold, #C4870B);
-  color: var(--color-gold, #C4870B);
+  border-color: var(--color-skill-writing);
+  color: var(--color-skill-writing);
   transform: translateY(-1px);
 }
 
 .wh-chart-type-active {
-  border-color: var(--color-gold, #C4870B);
-  background: var(--color-gold, #C4870B);
-  color: #fff;
+  border-color: var(--color-skill-writing);
+  background: var(--color-skill-writing);
+  color: var(--color-card);
 }
 
 .wh-chart-type-empty {
@@ -251,8 +251,8 @@
   gap: 0.75rem;
   margin-bottom: 0.75rem;
   padding: 0.5rem 0.9rem;
-  background: var(--color-gold-light, #FEF3C7);
-  border: 1px solid var(--color-gold, #C4870B);
+  background: var(--color-skill-writing-bg);
+  border: 1px solid var(--color-skill-writing);
   border-radius: 8px;
 }
 
@@ -265,7 +265,7 @@
 .wh-filter-clear {
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--color-gold, #C4870B);
+  color: var(--color-skill-writing);
   background: none;
   border: none;
   cursor: pointer;
@@ -279,179 +279,36 @@
   opacity: 0.75;
 }
 
-/* ── Chart type card grid (Task 1 level 2) ── */
-.wh-ct-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.4rem;
-  margin-bottom: 2.75rem;
-}
+/* ── Choosers: task types, then chart and essay types ── */
+.wh-task-landing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 2.75rem; }
+.wh-ct-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2.75rem; }
 
+.wh-task-hero,
 .wh-ct-card {
-  position: relative;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--color-card) 80%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  backdrop-filter: blur(16px) saturate(135%);
-  border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
-  border-left: 5px solid var(--color-gold, #C4870B);
-  border-radius: 16px;
-  padding: 1.8rem 1.9rem 1.9rem;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  text-align: left;
-  cursor: pointer;
+  gap: 0.6rem;
+  padding: 1.6rem;
   font-family: inherit;
-  min-height: 172px;
-  box-shadow: 0 1px 2px rgba(16,27,45,0.04), 0 14px 34px -24px rgba(16,27,45,0.45);
-  transition: transform 0.18s, box-shadow 0.18s;
-}
-
-.wh-ct-card:hover:not(.wh-ct-empty) {
-  transform: translateY(-3px);
-  box-shadow: 0 2px 4px rgba(16,27,45,0.06), 0 20px 40px -22px rgba(196,135,11,0.4);
-}
-
-.wh-ct-empty {
-  opacity: 0.5;
-  cursor: default;
-  border-left-color: var(--color-border);
-}
-
-.wh-ct-ghost {
-  position: absolute;
-  right: 1.2rem;
-  bottom: -1.6rem;
-  font-family: var(--font-display, Georgia, serif);
-  font-size: 8rem;
-  font-weight: 900;
-  color: var(--color-gold, #C4870B);
-  opacity: 0.08;
-  pointer-events: none;
-  user-select: none;
-  line-height: 1;
-  transition: opacity 0.2s, transform 0.2s;
-}
-
-.wh-ct-card:hover:not(.wh-ct-empty) .wh-ct-ghost {
-  opacity: 0.13;
-  transform: translateX(4px) scale(1.04);
-}
-
-.wh-ct-name {
-  font-family: var(--font-display, Georgia, serif);
-  font-size: 1.5rem;
-  font-weight: normal;
-  letter-spacing: -0.01em;
-  color: var(--color-text-dark);
-  line-height: 1.15;
-}
-
-.wh-ct-desc {
-  font-size: 0.95rem;
-  color: var(--color-text-muted);
-  line-height: 1.55;
-  max-width: 340px;
-  margin-top: 0.15rem;
-}
-
-.wh-ct-count {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--color-gold, #C4870B);
-  margin-top: 0.6rem;
-}
-
-/* ── Task landing cards ── */
-.wh-task-landing {
-  display: flex;
-  flex-direction: column;
-  gap: 1.4rem;
-  margin-bottom: 2.75rem;
-}
-
-.wh-task-hero {
-  position: relative;
-  overflow: hidden;
-  background:
-    linear-gradient(158deg, color-mix(in srgb, var(--color-gold) 10%, transparent), transparent 46%),
-    color-mix(in srgb, var(--color-card) 80%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  backdrop-filter: blur(16px) saturate(135%);
-  border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
-  border-left: 6px solid var(--color-gold, #C4870B);
-  border-radius: 18px;
-  padding: 2.3rem 2.5rem 2.3rem 2.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
   text-align: left;
-  cursor: pointer;
-  font-family: inherit;
-  min-height: 190px;
-  justify-content: center;
-  box-shadow: 0 1px 2px rgba(16, 27, 45, 0.04), 0 12px 30px -22px rgba(16, 27, 45, 0.45);
-  transition: transform 0.2s, box-shadow 0.2s;
+  color: var(--color-skill-writing);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+.wh-task-hero:hover,
+.wh-ct-card:not(.wh-ct-empty):hover { border-color: currentColor; box-shadow: var(--shadow); }
 
-.wh-task-hero:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 2px 4px rgba(16,27,45,0.06), 0 20px 44px -22px rgba(196,135,11,0.4);
-}
+.wh-th-ghost { font-family: var(--font-display); font-size: 3.4rem; font-weight: 600; line-height: 0.9; letter-spacing: -0.015em; }
 
-.wh-th-ghost {
-  position: absolute;
-  right: 2.5rem;
-  bottom: -1.2rem;
-  font-family: var(--font-display, Georgia, serif);
-  font-size: 10rem;
-  font-weight: 900;
-  color: var(--color-gold, #C4870B);
-  opacity: 0.07;
-  pointer-events: none;
-  user-select: none;
-  line-height: 1;
-  transition: opacity 0.25s, transform 0.25s;
-}
+.wh-ct-empty { background: transparent; border-style: dashed; cursor: default; }
 
-.wh-task-hero:hover .wh-th-ghost {
-  opacity: 0.12;
-  transform: translateX(6px) scale(1.05);
-}
+.wh-th-title, .wh-ct-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; color: var(--color-text); }
+.wh-th-desc, .wh-ct-desc { font-size: 0.95rem; line-height: 1.55; color: var(--color-text-muted); }
+.wh-th-cta, .wh-ct-count { margin-top: auto; padding-top: 0.6rem; font-size: 0.9rem; font-weight: 700; }
 
-.wh-th-tag {
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--color-gold, #C4870B);
-  margin-bottom: 0.15rem;
-}
-
-.wh-th-title {
-  font-family: var(--font-display, Georgia, serif);
-  font-size: 1.75rem;
-  font-weight: normal;
-  letter-spacing: -0.01em;
-  color: var(--color-text-dark);
-  line-height: 1.15;
-}
-
-.wh-th-desc {
-  font-size: 0.98rem;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-  max-width: 640px;
-  margin-top: 0.15rem;
-}
-
-.wh-th-cta {
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--color-gold, #C4870B);
-  margin-top: 0.5rem;
-}
+@media (max-width: 1000px) { .wh-task-landing { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── Responsive ── */
 @media (max-width: 600px) {

@@ -2,58 +2,62 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
+import { Scene3D } from '../../components/Scene3D'
 import { TestCard } from '../../components/TestCard'
+import { useLanguage } from '../../i18n/LanguageContext'
+import { msg } from '../../i18n/translate'
 import '../reading/ReadingHome.css'
 import './WritingHome.css'
 
 const CHART_TYPES = [
-  { key: 'bar',     label: 'Bar Chart',       ghost: 'B', desc: 'Compare values across categories with vertical or horizontal bars.' },
-  { key: 'line',    label: 'Line Graph',      ghost: 'L', desc: 'Show how values change over time with connected data points.' },
-  { key: 'pie',     label: 'Pie Chart',       ghost: 'P', desc: 'Illustrate proportions as segments of a whole circle.' },
-  { key: 'table',   label: 'Table',           ghost: 'T', desc: 'Describe patterns in data arranged in rows and columns.' },
-  { key: 'map',     label: 'Map',             ghost: 'M', desc: 'Describe geographical features or changes in a labelled area.' },
-  { key: 'process', label: 'Process Diagram', ghost: 'D', desc: 'Explain stages in a linear sequence or cyclic process.' },
-  { key: 'mixed',   label: 'Mixed',           ghost: '∞', desc: 'Describe a combination of two or more chart types together.' },
+  { key: 'bar',     label: msg('Bar Chart'),       desc: msg('Compare values across categories with vertical or horizontal bars.') },
+  { key: 'line',    label: msg('Line Graph'),      desc: msg('Show how values change over time with connected data points.') },
+  { key: 'pie',     label: msg('Pie Chart'),       desc: msg('Illustrate proportions as segments of a whole circle.') },
+  { key: 'table',   label: msg('Table'),           desc: msg('Describe patterns in data arranged in rows and columns.') },
+  { key: 'map',     label: msg('Map'),             desc: msg('Describe geographical features or changes in a labelled area.') },
+  { key: 'process', label: msg('Process Diagram'), desc: msg('Explain stages in a linear sequence or cyclic process.') },
+  { key: 'mixed',   label: msg('Mixed'),           desc: msg('Describe a combination of two or more chart types together.') },
 ]
 
 const CHART_TYPE_MAP = Object.fromEntries(CHART_TYPES.map(c => [c.key, c]))
 
 const ESSAY_TYPES = [
-  { key: 'opinion',          label: 'Opinion',                       ghost: 'O', desc: 'State your position clearly and maintain it throughout the essay.' },
-  { key: 'discussion',       label: 'Discussion',                    ghost: 'D', desc: 'Cover both sides fairly, then give your own opinion clearly.' },
-  { key: 'problem_solution', label: 'Problem / Solution',            ghost: 'P', desc: 'Clearly separate the causes or problems from your suggested solutions.' },
-  { key: 'adv_disadv',       label: 'Advantages / Disadvantages',    ghost: 'A', desc: 'Present both sides evenhandedly; a personal opinion is not required unless asked.' },
-  { key: 'outweigh',         label: 'Do the Advantages Outweigh?',   ghost: 'W', desc: 'Clearly state whether the advantages or disadvantages are greater overall.' },
-  { key: 'two_part',         label: 'Two-Part Question',             ghost: 'Q', desc: 'Answer each question separately and completely; do not merge them.' },
-  { key: 'causes_effects',   label: 'Causes and Effects',            ghost: 'C', desc: 'Distinguish clearly between why something is happening and what results from it.' },
-  { key: 'hybrid',           label: 'Opinion with Discussion',       ghost: 'H', desc: 'Discuss both perspectives but make sure your own opinion is unmistakable.' },
+  { key: 'opinion',          label: msg('Opinion'),                       desc: msg('State your position clearly and maintain it throughout the essay.') },
+  { key: 'discussion',       label: msg('Discussion'),                    desc: msg('Cover both sides fairly, then give your own opinion clearly.') },
+  { key: 'problem_solution', label: msg('Problem / Solution'),            desc: msg('Clearly separate the causes or problems from your suggested solutions.') },
+  { key: 'adv_disadv',       label: msg('Advantages / Disadvantages'),    desc: msg('Present both sides evenhandedly; a personal opinion is not required unless asked.') },
+  { key: 'outweigh',         label: msg('Do the Advantages Outweigh?'),   desc: msg('Clearly state whether the advantages or disadvantages are greater overall.') },
+  { key: 'two_part',         label: msg('Two-Part Question'),             desc: msg('Answer each question separately and completely; do not merge them.') },
+  { key: 'causes_effects',   label: msg('Causes and Effects'),            desc: msg('Distinguish clearly between why something is happening and what results from it.') },
+  { key: 'hybrid',           label: msg('Opinion with Discussion'),       desc: msg('Discuss both perspectives but make sure your own opinion is unmistakable.') },
 ]
 
 const ESSAY_TYPE_MAP = Object.fromEntries(ESSAY_TYPES.map(e => [e.key, e]))
 
 const TASK_META = {
-  task1: { ghost: '1', tag: 'Task 1', title: 'Chart / Graph Description', desc: 'Describe bar charts, line graphs, pie charts, tables, maps, process diagrams, and mixed formats using factual language.', cta: '≥ 150 words · ~20 min' },
-  task2: { ghost: '2', tag: 'Task 2', title: 'Essay',                      desc: 'Opinion, discussion, problem-solution, and advantage-disadvantage prompts. Write a well-structured academic essay.', cta: '≥ 250 words · ~40 min' },
-  full:  { ghost: 'F', tag: 'Full Test', title: 'Task 1 + Task 2',         desc: 'A timed 60-minute writing test with both tasks in sequence. Download a combined PDF of your responses when finished.', cta: '60 min · Combined PDF' },
+  task1: { ghost: '1', tag: 'Task 1', title: msg('Chart / Graph Description'), desc: msg('Describe bar charts, line graphs, pie charts, tables, maps, process diagrams, and mixed formats using factual language.'), cta: msg('≥ 150 words · ~20 min') },
+  task2: { ghost: '2', tag: 'Task 2', title: msg('Essay'),                      desc: msg('Opinion, discussion, problem-solution, and advantage-disadvantage prompts. Write a well-structured academic essay.'), cta: msg('≥ 250 words · ~40 min') },
+  full:  { ghost: '1+2', tag: msg('Full Test'), title: 'Task 1 + Task 2',         desc: msg('A timed 60-minute writing test with both tasks in sequence. Download a combined PDF of your responses when finished.'), cta: msg('60 min · Combined PDF') },
 }
 
 const TASK_TIPS = {
   task1: [
-    'Spend about 20 minutes on Task 1. Aim for 150–200 words.',
-    'Describe the overall trend first, then support with specific data.',
-    'Use the annotation tools to mark up the chart as you plan your answer.',
-    'Do not express personal opinions — only report what the data shows.',
+    msg('Spend about 20 minutes on Task 1. Aim for 150–200 words.'),
+    msg('Describe the overall trend first, then support with specific data.'),
+    msg('Use the annotation tools to mark up the chart as you plan your answer.'),
+    msg('Do not express personal opinions — only report what the data shows.'),
   ],
   task2: [
-    'Spend about 40 minutes on Task 2. Aim for 250–280 words.',
-    'Plan your essay before writing: introduction, body paragraphs, conclusion.',
-    'State your position clearly in the introduction.',
-    'Support each point with a reason and/or example from your experience.',
-    'Task 2 carries more marks than Task 1 — spend more time on it.',
+    msg('Spend about 40 minutes on Task 2. Aim for 250–280 words.'),
+    msg('Plan your essay before writing: introduction, body paragraphs, conclusion.'),
+    msg('State your position clearly in the introduction.'),
+    msg('Support each point with a reason and/or example from your experience.'),
+    msg('Task 2 carries more marks than Task 1 — spend more time on it.'),
   ],
 }
 
 export default function WritingHome() {
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const { user } = useAuth()
 
@@ -104,7 +108,7 @@ export default function WritingHome() {
     if (!import.meta.env.DEV) query = query.eq('published', true)
 
     query.then(({ data, error: err }) => {
-      if (err) setError('Could not load prompts. Please try again.')
+      if (err) setError(t('Could not load prompts. Please try again.'))
       else setPrompts(data ?? [])
       setLoading(false)
     })
@@ -138,10 +142,10 @@ export default function WritingHome() {
         })
         .select('id')
         .single()
-      if (!sess) { alert('Could not create test session.'); return }
+      if (!sess) { alert(t('Could not create test session.')); return }
       navigate(`/writing/full-test/exam/${sess.id}`)
     } catch {
-      alert('Something went wrong. Please try again.')
+      alert(t('Something went wrong. Please try again.'))
     } finally {
       setStartingFullTest(false)
     }
@@ -151,21 +155,21 @@ export default function WritingHome() {
   if (selectedTask === null) {
     return (
       <div className="wh-page wh-page--wide" data-skill="writing">
-        <header className="rh-header">
-          <h1 className="rh-title">Writing Practice</h1>
+        <header className="rh-header rh-header--object">
+          <h1 className="rh-title">{t('Writing')}</h1>
           <p className="rh-subtitle">
-            Select a task type to begin. Each type targets a distinct IELTS writing skill.
+            {t('Select a task type to begin. Each type targets a distinct IELTS writing skill.')}
           </p>
+          <div className="rh-object"><Scene3D scene="pen" /></div>
         </header>
 
         <div className="wh-task-landing">
           {Object.entries(TASK_META).map(([key, meta]) => (
             <button key={key} className="wh-task-hero" onClick={() => setSelectedTask(key)}>
               <span className="wh-th-ghost" aria-hidden="true">{meta.ghost}</span>
-              <div className="wh-th-tag">{meta.tag}</div>
-              <div className="wh-th-title">{meta.title}</div>
-              <div className="wh-th-desc">{meta.desc}</div>
-              <div className="wh-th-cta">{meta.cta} →</div>
+              <div className="wh-th-title">{t(meta.title)}</div>
+              <div className="wh-th-desc">{t(meta.desc)}</div>
+              <div className="wh-th-cta">{t(meta.cta)} →</div>
             </button>
           ))}
         </div>
@@ -177,12 +181,12 @@ export default function WritingHome() {
   if (selectedTask === 'task1' && selectedChartType === null) {
     return (
       <div className="wh-page wh-page--wide" data-skill="writing">
-        <button className="rh-back-btn" onClick={() => setSelectedTask(null)}>← Writing</button>
+        <button className="rh-back-btn" onClick={() => setSelectedTask(null)}>{t('← Writing')}</button>
 
         <header className="rh-header">
           <div className="wh-task-tag">Task 1</div>
-          <h1 className="rh-title">Chart / Graph Description</h1>
-          <p className="rh-subtitle">Choose a chart type to see available prompts.</p>
+          <h1 className="rh-title">{t('Chart / Graph Description')}</h1>
+          <p className="rh-subtitle">{t('Choose a chart type to see available prompts.')}</p>
         </header>
 
         <div className="wh-ct-grid">
@@ -195,12 +199,11 @@ export default function WritingHome() {
                 onClick={() => count > 0 && setSelectedChartType(ct.key)}
                 aria-disabled={count === 0}
               >
-                <span className="wh-ct-ghost" aria-hidden="true">{ct.ghost}</span>
-                <div className="wh-ct-name">{ct.label}</div>
-                <div className="wh-ct-desc">{ct.desc}</div>
+                <div className="wh-ct-name">{t(ct.label)}</div>
+                <div className="wh-ct-desc">{t(ct.desc)}</div>
                 {!loading && (
                   <div className="wh-ct-count">
-                    {count > 0 ? `${count} prompt${count !== 1 ? 's' : ''} →` : 'Coming soon'}
+                    {count > 0 ? `${t('{n} prompts', { n: count })} →` : t('Coming soon')}
                   </div>
                 )}
               </button>
@@ -209,9 +212,9 @@ export default function WritingHome() {
         </div>
 
         <div className="rh-tips">
-          <h2 className="rh-tips-title">Task 1 tips</h2>
+          <h2 className="rh-tips-title">{t('Task 1 tips')}</h2>
           <ul className="rh-tips-list">
-            {TASK_TIPS.task1.map((tip, i) => <li key={i}>{tip}</li>)}
+            {TASK_TIPS.task1.map((tip, i) => <li key={i}>{t(tip)}</li>)}
           </ul>
         </div>
       </div>
@@ -224,35 +227,34 @@ export default function WritingHome() {
     return (
       <div className="wh-page wh-page--wide" data-skill="writing">
         <button className="rh-back-btn" onClick={() => setSelectedChartType(null)}>
-          ← All chart types
+          {t('← All chart types')}
         </button>
 
         <header className="rh-header">
-          <div className="wh-task-tag">Task 1 — {ct.label}</div>
-          <h1 className="rh-title">{ct.label}</h1>
-          <p className="rh-subtitle">{ct.desc}</p>
+          <div className="wh-task-tag">Task 1 — {t(ct.label)}</div>
+          <h1 className="rh-title">{t(ct.label)}</h1>
+          <p className="rh-subtitle">{t(ct.desc)}</p>
         </header>
 
-        {error && <p className="rh-error" role="alert">{error}</p>}
+        {error && <p className="rh-error" role="alert">{t(error)}</p>}
 
         {loading ? (
-          <div className="rh-loading" aria-live="polite">Loading prompts…</div>
+          <div className="rh-loading" aria-live="polite">{t('Loading prompts…')}</div>
         ) : displayedPrompts.length === 0 ? (
           <div className="rh-empty">
-            <p className="rh-empty-title">No {ct.label} prompts yet</p>
-            <p className="rh-empty-body">This category is coming soon. Check back later.</p>
+            <p className="rh-empty-title">{t('No {type} prompts yet', { type: t(ct.label) })}</p>
+            <p className="rh-empty-body">{t('This category is coming soon. Check back later.')}</p>
           </div>
         ) : (
           <div className="test-grid">
             {displayedPrompts.map((p, i) => (
               <TestCard
                 key={p.id}
-                title={`${ct.label} ${i + 1}${import.meta.env.DEV && !p.published ? '  ·  DRAFT' : ''}`}
-                ghost={String(i + 1)}
+                title={`${t(ct.label)} ${i + 1}${import.meta.env.DEV && !p.published ? '  ·  DRAFT' : ''}`}
                 status="notdone"
-                items={[`Task 1 — ${ct.label}`]}
-                meta={`Minimum ${p.min_words} words · ~20 min`}
-                ctaLabel="Start"
+                items={[`Task 1 — ${t(ct.label)}`]}
+                meta={t('Minimum {n} words · ~20 min', { n: p.min_words })}
+                ctaLabel={t('Start')}
                 onStart={() => navigate(`/writing/task1/exam/${p.id}`)}
               />
             ))}
@@ -266,12 +268,12 @@ export default function WritingHome() {
   if (selectedTask === 'task2' && selectedChartType === null) {
     return (
       <div className="wh-page wh-page--wide" data-skill="writing">
-        <button className="rh-back-btn" onClick={() => setSelectedTask(null)}>← Writing</button>
+        <button className="rh-back-btn" onClick={() => setSelectedTask(null)}>{t('← Writing')}</button>
 
         <header className="rh-header">
           <div className="wh-task-tag">Task 2</div>
-          <h1 className="rh-title">Essay</h1>
-          <p className="rh-subtitle">Choose an essay type to see available prompts.</p>
+          <h1 className="rh-title">{t('Essay')}</h1>
+          <p className="rh-subtitle">{t('Choose an essay type to see available prompts.')}</p>
         </header>
 
         <div className="wh-ct-grid">
@@ -284,12 +286,11 @@ export default function WritingHome() {
                 onClick={() => count > 0 && setSelectedChartType(et.key)}
                 aria-disabled={count === 0}
               >
-                <span className="wh-ct-ghost" aria-hidden="true">{et.ghost}</span>
-                <div className="wh-ct-name">{et.label}</div>
-                <div className="wh-ct-desc">{et.desc}</div>
+                <div className="wh-ct-name">{t(et.label)}</div>
+                <div className="wh-ct-desc">{t(et.desc)}</div>
                 {!loading && (
                   <div className="wh-ct-count">
-                    {count > 0 ? `${count} prompt${count !== 1 ? 's' : ''} →` : 'Coming soon'}
+                    {count > 0 ? `${t('{n} prompts', { n: count })} →` : t('Coming soon')}
                   </div>
                 )}
               </button>
@@ -298,9 +299,9 @@ export default function WritingHome() {
         </div>
 
         <div className="rh-tips">
-          <h2 className="rh-tips-title">Task 2 tips</h2>
+          <h2 className="rh-tips-title">{t('Task 2 tips')}</h2>
           <ul className="rh-tips-list">
-            {TASK_TIPS.task2.map((tip, i) => <li key={i}>{tip}</li>)}
+            {TASK_TIPS.task2.map((tip, i) => <li key={i}>{t(tip)}</li>)}
           </ul>
         </div>
       </div>
@@ -313,35 +314,34 @@ export default function WritingHome() {
     return (
       <div className="wh-page wh-page--wide" data-skill="writing">
         <button className="rh-back-btn" onClick={() => setSelectedChartType(null)}>
-          ← All essay types
+          {t('← All essay types')}
         </button>
 
         <header className="rh-header">
-          <div className="wh-task-tag">Task 2 — {et.label}</div>
-          <h1 className="rh-title">{et.label}</h1>
-          <p className="rh-subtitle">{et.desc}</p>
+          <div className="wh-task-tag">Task 2 — {t(et.label)}</div>
+          <h1 className="rh-title">{t(et.label)}</h1>
+          <p className="rh-subtitle">{t(et.desc)}</p>
         </header>
 
-        {error && <p className="rh-error" role="alert">{error}</p>}
+        {error && <p className="rh-error" role="alert">{t(error)}</p>}
 
         {loading ? (
-          <div className="rh-loading" aria-live="polite">Loading prompts…</div>
+          <div className="rh-loading" aria-live="polite">{t('Loading prompts…')}</div>
         ) : displayedPrompts.length === 0 ? (
           <div className="rh-empty">
-            <p className="rh-empty-title">No {et.label} prompts yet</p>
-            <p className="rh-empty-body">This category is coming soon. Check back later.</p>
+            <p className="rh-empty-title">{t('No {type} prompts yet', { type: t(et.label) })}</p>
+            <p className="rh-empty-body">{t('This category is coming soon. Check back later.')}</p>
           </div>
         ) : (
           <div className="test-grid">
             {displayedPrompts.map((p, i) => (
               <TestCard
                 key={p.id}
-                title={`${et.label} ${i + 1}${import.meta.env.DEV && !p.published ? '  ·  DRAFT' : ''}`}
-                ghost={String(i + 1)}
+                title={`${t(et.label)} ${i + 1}${import.meta.env.DEV && !p.published ? '  ·  DRAFT' : ''}`}
                 status="notdone"
-                items={[`Task 2 — ${et.label}`]}
-                meta={`Minimum ${p.min_words} words · ~40 min`}
-                ctaLabel="Start"
+                items={[`Task 2 — ${t(et.label)}`]}
+                meta={t('Minimum {n} words · ~40 min', { n: p.min_words })}
+                ctaLabel={t('Start')}
                 onStart={() => navigate(`/writing/task2/exam/${p.id}`)}
               />
             ))}
@@ -354,22 +354,22 @@ export default function WritingHome() {
   // ── Level 2: Full Test — test list ───────────────────────────────────────
   return (
     <div className="wh-page wh-page--wide" data-skill="writing">
-      <button className="rh-back-btn" onClick={() => setSelectedTask(null)}>← Writing</button>
+      <button className="rh-back-btn" onClick={() => setSelectedTask(null)}>{t('← Writing')}</button>
 
       <header className="rh-header">
-        <div className="wh-task-tag">{TASK_META.full.tag}</div>
+        <div className="wh-task-tag">{t(TASK_META.full.tag)}</div>
         <h1 className="rh-title">{TASK_META.full.title}</h1>
         <p className="rh-subtitle">
-          Choose a test to begin. Each test includes Task 1 (chart) + Task 2 (essay) with a shared 60-minute timer.
+          {t('Choose a test to begin. Each test includes Task 1 (chart) + Task 2 (essay) with a shared 60-minute timer.')}
         </p>
       </header>
 
       {loadingFullTests ? (
-        <div className="rh-loading" aria-live="polite">Loading tests…</div>
+        <div className="rh-loading" aria-live="polite">{t('Loading tests…')}</div>
       ) : fullTests.length === 0 ? (
         <div className="rh-empty">
-          <p className="rh-empty-title">No full tests available yet</p>
-          <p className="rh-empty-body">Full tests are coming soon. Check back later.</p>
+          <p className="rh-empty-title">{t('No full tests available yet')}</p>
+          <p className="rh-empty-body">{t('Full tests are coming soon. Check back later.')}</p>
         </div>
       ) : (
         <div className="test-grid">
@@ -378,12 +378,11 @@ export default function WritingHome() {
             return (
               <TestCard
                 key={ft.id}
-                title={(ft.title || `Full Test ${ft.test_number}`) + (isDraft ? '  ·  DRAFT' : '')}
-                ghost={String(ft.test_number ?? '')}
+                title={(ft.title || `${t('Full Test')} ${ft.test_number}`) + (isDraft ? '  ·  DRAFT' : '')}
                 status="notdone"
                 items={['Task 1', 'Task 2']}
-                meta="60 min · ≥ 150 words + ≥ 250 words"
-                ctaLabel={startingFullTest ? '…' : 'Start'}
+                meta={t('60 min · ≥ 150 words + ≥ 250 words')}
+                ctaLabel={startingFullTest ? '…' : t('Start')}
                 disabled={startingFullTest}
                 onStart={() => handleStartFullTest(ft)}
               />

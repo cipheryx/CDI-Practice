@@ -3,7 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
 import { useTestHistory } from '../../lib/useTestHistory'
+import { Scene3D } from '../../components/Scene3D'
 import { TestCard } from '../../components/TestCard'
+import { Skeleton } from '../../components/Skeleton'
+import { useLanguage } from '../../i18n/LanguageContext'
 import './ReadingHome.css'
 
 function countQuestions(content) {
@@ -14,12 +17,13 @@ function countQuestions(content) {
 }
 
 // Generic section labels — never the real passage titles.
-function passageLabels(content) {
+function passageLabels(content, t) {
   const n = (content?.sections ?? []).length || 3
-  return Array.from({ length: n }, (_, i) => `Passage ${i + 1}`)
+  return Array.from({ length: n }, (_, i) => t('Passage {n}', { n: i + 1 }))
 }
 
 export default function ReadingHome() {
+  const { t, tNodes } = useLanguage()
   const { user } = useAuth()
   const navigate = useNavigate()
 
@@ -39,7 +43,7 @@ export default function ReadingHome() {
       .order('book')
       .order('test_label')
       .then(({ data, error: err }) => {
-        if (err) setError('Could not load tests. Please try again.')
+        if (err) setError(t('Could not load tests. Please try again.'))
         else setTests(data ?? [])
         setLoading(false)
       })
@@ -69,7 +73,7 @@ export default function ReadingHome() {
       .single()
 
     if (err || !attempt) {
-      setError('Could not start the test. Please try again.')
+      setError(t('Could not start the test. Please try again.'))
       setStarting(false)
       return
     }
@@ -79,8 +83,11 @@ export default function ReadingHome() {
 
   if (loading) {
     return (
-      <div className="rh-loading" aria-live="polite">
-        Loading available tests…
+      <div className="rh-page rh-page--wide" role="status" aria-label={t('Loading Reading tests')}>
+        <Skeleton w="260px" h="2.5rem" />
+        <div className="rh-book-grid rh-book-grid--loading">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map(i => <Skeleton key={i} h="190px" radius="22px" />)}
+        </div>
       </div>
     )
   }
@@ -89,23 +96,20 @@ export default function ReadingHome() {
   if (selectedBook === null) {
     return (
       <div className="rh-page rh-page--wide" data-skill="reading">
-        <header className="rh-header">
-          <h1 className="rh-title">Reading Practice</h1>
+        <header className="rh-header rh-header--object">
+          <h1 className="rh-title">{t('Reading')}</h1>
           <p className="rh-subtitle">
-            Choose a test collection to see available tests. You will have
-            60 minutes to complete a full Academic Reading paper.
+            {t('Choose a test collection to see available tests. You will have 60 minutes to complete a full Academic Reading paper.')}
           </p>
+          <div className="rh-object"><Scene3D scene="book" /></div>
         </header>
 
-        {error && <p className="rh-error" role="alert">{error}</p>}
+        {error && <p className="rh-error" role="alert">{t(error)}</p>}
 
         {bookNames.length === 0 ? (
           <div className="rh-empty">
-            <p className="rh-empty-title">No tests available yet</p>
-            <p className="rh-empty-body">
-              Run <code>supabase/phase4-seed.sql</code> in your Supabase SQL
-              Editor to add tests, then refresh this page.
-            </p>
+            <p className="rh-empty-title">{t('No tests available yet')}</p>
+            <p className="rh-empty-body">{t('New papers are on the way. Check back soon.')}</p>
           </div>
         ) : (
           <div className="rh-book-grid">
@@ -115,7 +119,7 @@ export default function ReadingHome() {
                 <div className="rh-bc-body">
                   <div className="rh-bc-name">{book}</div>
                   <div className="rh-bc-count">
-                    {books[book].length} test{books[book].length !== 1 ? 's' : ''}
+                    {t('{n} tests', { n: books[book].length })}
                   </div>
                 </div>
                 <span className="rh-bc-arrow">→</span>
@@ -125,13 +129,13 @@ export default function ReadingHome() {
         )}
 
         <div className="rh-tips">
-          <h2 className="rh-tips-title">Before you begin</h2>
+          <h2 className="rh-tips-title">{t('Before you begin')}</h2>
           <ul className="rh-tips-list">
-            <li>The timer starts the moment you click <strong>Start test</strong>.</li>
-            <li>Jump to any question from the numbered palette along the bottom.</li>
-            <li>Select text in the passage to highlight it, and drag the divider to resize the passage against the questions.</li>
-            <li>Switch between passages at any time using the passage tabs.</li>
-            <li>The test auto-submits when the 60-minute timer reaches zero.</li>
+            <li>{tNodes('The timer starts the moment you click {start}.', { start: <strong key="start">{t('Start')}</strong> })}</li>
+            <li>{t('Jump to any question from the numbered palette along the bottom.')}</li>
+            <li>{t('Select text in the passage to highlight it, and drag the divider to resize the passage against the questions.')}</li>
+            <li>{t('Switch between passages at any time using the passage tabs.')}</li>
+            <li>{t('The test auto-submits when the 60-minute timer reaches zero.')}</li>
           </ul>
         </div>
       </div>
@@ -142,18 +146,17 @@ export default function ReadingHome() {
   return (
     <div className="rh-page rh-page--wide" data-skill="reading">
       <button className="rh-back-btn" onClick={() => setSelectedBook(null)}>
-        ← All collections
+        {t('← All collections')}
       </button>
 
       <header className="rh-header">
         <h1 className="rh-title">{selectedBook}</h1>
         <p className="rh-subtitle">
-          Select a test to begin. The timer starts immediately after you click
-          {' '}<strong>Start</strong>.
+          {tNodes('Select a test to begin. The timer starts immediately after you click {start}.', { start: <strong key="start">{t('Start')}</strong> })}
         </p>
       </header>
 
-      {error && <p className="rh-error" role="alert">{error}</p>}
+      {error && <p className="rh-error" role="alert">{t(error)}</p>}
 
       <div className="test-grid">
         {books[selectedBook].map(test => {
@@ -164,17 +167,16 @@ export default function ReadingHome() {
             <TestCard
               key={test.id}
               title={test.test_label}
-              ghost={test.test_label.match(/\d+/)?.[0]}
               status={status}
-              items={passageLabels(test.content)}
-              meta={`Academic Reading · ${countQuestions(test.content)} questions · 60 min`}
+              items={passageLabels(test.content, t)}
+              meta={t('Academic Reading · {n} questions · 60 min', { n: countQuestions(test.content) })}
               ctaLabel={starting ? '…' : done ? 'Retake' : 'Start'}
               disabled={starting}
               onStart={() => startTest(test)}
               footer={h && (h.best != null || done) ? (
                 <>
-                  {h.best != null && <span>Best <span className="num">{h.best}</span></span>}
-                  {done && <span className="num">{h.count} attempt{h.count === 1 ? '' : 's'}</span>}
+                  {h.best != null && <span>{t('Best')} <span className="num">{h.best}</span></span>}
+                  {done && <span className="num">{t('{n} attempts', { n: h.count })}</span>}
                 </>
               ) : null}
             />
@@ -183,13 +185,13 @@ export default function ReadingHome() {
       </div>
 
       <div className="rh-tips">
-        <h2 className="rh-tips-title">Before you begin</h2>
+        <h2 className="rh-tips-title">{t('Before you begin')}</h2>
         <ul className="rh-tips-list">
-          <li>The timer starts the moment you click <strong>Start test</strong>.</li>
-          <li>Jump to any question from the numbered palette along the bottom.</li>
-          <li>Select text in the passage to highlight it, and drag the divider to resize the passage against the questions.</li>
-          <li>Switch between passages at any time using the passage tabs.</li>
-          <li>The test auto-submits when the 60-minute timer reaches zero.</li>
+          <li>{tNodes('The timer starts the moment you click {start}.', { start: <strong key="start">{t('Start')}</strong> })}</li>
+          <li>{t('Jump to any question from the numbered palette along the bottom.')}</li>
+          <li>{t('Select text in the passage to highlight it, and drag the divider to resize the passage against the questions.')}</li>
+          <li>{t('Switch between passages at any time using the passage tabs.')}</li>
+          <li>{t('The test auto-submits when the 60-minute timer reaches zero.')}</li>
         </ul>
       </div>
     </div>

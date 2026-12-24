@@ -1,22 +1,22 @@
 import { useEffect, useState, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { useParams, Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
 import { useTargetBand } from '../../lib/useTargetBand'
+import { useCoach } from '../../context/CoachContext'
+import { mistakesMaterial, questionLookup, questionMaterial } from '../../lib/ai/coachContext'
 import { useExamPrefs } from '../../lib/useExamPrefs'
 import { mergeHighlightSpans } from '../../lib/highlighting/mergeHighlightSpans'
 import BandRule from '../../components/BandRule'
 import TypeAccuracyChart from '../../components/charts/TypeAccuracyChart'
+import { durationText } from '../../i18n/duration'
+import { useLanguage } from '../../i18n/LanguageContext'
 import './ReadingResults.css'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function fmtDuration(secs) {
-  if (!secs) return '—'
-  const m = Math.floor(secs / 60)
-  const s = secs % 60
-  return `${m}m ${s}s`
-}
+const NO_ANSWER = '—'
 
 function bandClass(band) {
   if (band >= 7) return 'band-high'
@@ -25,8 +25,8 @@ function bandClass(band) {
 }
 
 function formatGiven(given) {
-  if (Array.isArray(given)) return given.join(', ') || '(no answer)'
-  return given || '(no answer)'
+  if (Array.isArray(given)) return given.join(', ') || NO_ANSWER
+  return given || NO_ANSWER
 }
 
 function formatAnswer(answer, groupType) {
@@ -63,7 +63,8 @@ function getPopoverStyle(anchorRect) {
 
 // ── Explanation Popover ───────────────────────────────────────────────────────
 
-function ExplanationPopover({ item, anchorRect, onClose }) {
+function ExplanationPopover({ item, anchorRect, onClose, onAskCoach }) {
+  const { t } = useLanguage()
   const { pq, meta } = item
 
   useEffect(() => {
@@ -85,31 +86,31 @@ function ExplanationPopover({ item, anchorRect, onClose }) {
   const answerDisplay = formatAnswer(pq.answer, meta?.group?.type)
   const givenDisplay  = formatGiven(pq.given)
 
-  return (
+  return createPortal(
     <div
       className="review-popover"
       style={getPopoverStyle(anchorRect)}
       role="dialog"
       aria-modal="false"
-      aria-label={`Explanation for question ${pq.number}`}
+      aria-label={t('Explanation for question {n}', { n: pq.number })}
     >
       <div className="popover-header">
         <span className="popover-qnum">Q{pq.number}</span>
         {pq.correct
-          ? <span className="badge-correct">✓ Correct</span>
-          : <span className="badge-wrong">✗ Incorrect</span>}
-        <button className="popover-close" onClick={onClose} aria-label="Close explanation">×</button>
+          ? <span className="badge-correct">{t('✓ Correct')}</span>
+          : <span className="badge-wrong">{t('✗ Incorrect')}</span>}
+        <button className="popover-close" onClick={onClose} aria-label={t('Close explanation')}>×</button>
       </div>
 
       {meta?.prompt && (
         <div className="popover-section">
-          <span className="popover-label">Question</span>
+          <span className="popover-label">{t('Question')}</span>
           <p className="popover-text">{meta.prompt}</p>
         </div>
       )}
 
       <div className="popover-section">
-        <span className="popover-label">Your answer</span>
+        <span className="popover-label">{t('Your answer')}</span>
         <span className={`popover-answer ${pq.correct ? 'answer-correct' : 'answer-wrong'}`}>
           {givenDisplay}
         </span>
@@ -117,32 +118,39 @@ function ExplanationPopover({ item, anchorRect, onClose }) {
 
       {!pq.correct && (
         <div className="popover-section">
-          <span className="popover-label">Correct answer</span>
+          <span className="popover-label">{t('Correct answer')}</span>
           <span className="popover-answer answer-correct">{answerDisplay}</span>
         </div>
       )}
 
       {meta?.explanation && (
         <div className="popover-section">
-          <span className="popover-label">Explanation</span>
+          <span className="popover-label">{t('Explanation')}</span>
           <p className="popover-text">{meta.explanation}</p>
         </div>
       )}
 
       {meta?.evidence?.quote && (
         <div className="popover-section">
-          <span className="popover-label">Evidence</span>
+          <span className="popover-label">{t('Evidence')}</span>
           <blockquote className="popover-quote">"{meta.evidence.quote}"</blockquote>
         </div>
       )}
 
       {meta?.paraphraseNote && (
         <div className="popover-section popover-paraphrase">
-          <span className="popover-label">Paraphrase / wording</span>
+          <span className="popover-label">{t('Paraphrase / wording')}</span>
           <p className="popover-text">{meta.paraphraseNote}</p>
         </div>
       )}
-    </div>
+      <button
+        className="btn btn-primary btn-sm popover-coach"
+        onClick={() => onAskCoach(pq, meta)}
+      >
+        {t('Ask the coach about this')}
+      </button>
+    </div>,
+    document.body, // above the phone tab bar and the coach button
   )
 }
 
@@ -151,7 +159,7 @@ function ExplanationPopover({ item, anchorRect, onClose }) {
 // that reference the same passage sentence both render their [N] boxes, e.g.
 // a shared sentence shows [5][10] rather than dropping one of them.
 
-function renderWithHighlights(text, items, openPopover) {
+function renderWithHighlights(text, items, openPopover, t) {
   const clusters = mergeHighlightSpans(text, items)
   if (clusters.length === 0) return [text]
 
@@ -174,7 +182,7 @@ function renderWithHighlights(text, items, openPopover) {
             className={`ev-qnum-box ${item.pq.correct ? 'ev-qnum-correct' : 'ev-qnum-wrong'}`}
             onClick={e => { e.stopPropagation(); openPopover(item, e) }}
             onKeyDown={e => { if (e.key === 'Enter') { e.stopPropagation(); openPopover(item, e) } }}
-            aria-label={`Question ${item.pq.number}: ${item.pq.correct ? 'correct' : 'incorrect'} — open explanation`}
+            aria-label={`${t('Open explanation for question {n}', { n: item.pq.number })} (${item.pq.correct ? t('Correct') : t('Wrong')})`}
           >
             {item.pq.number}
           </button>
@@ -191,10 +199,11 @@ function renderWithHighlights(text, items, openPopover) {
 // ── Review: passage column ────────────────────────────────────────────────────
 
 function PassagePanelReview({ sections, activeSection, onSectionChange, evidenceByPara, openPopover }) {
+  const { t } = useLanguage()
   const sec = sections[activeSection]
   return (
     <div className="review-passage-col">
-      <nav className="review-tabs" aria-label="Passages">
+      <nav className="review-tabs" aria-label={t('Passages')}>
         {sections.map((s, i) => (
           <button
             key={s.id}
@@ -217,10 +226,10 @@ function PassagePanelReview({ sections, activeSection, onSectionChange, evidence
                 key={para.ref}
                 className={`review-para ${items.length > 0 ? 'has-evidence' : ''}`}
               >
-                <span className="para-ref" aria-label={`Paragraph ${para.ref}`}>{para.ref}</span>
+                <span className="para-ref" aria-label={t('Paragraph {ref}', { ref: para.ref })}>{para.ref}</span>
                 <span className="para-text">
                   {items.length > 0
-                    ? renderWithHighlights(para.text, items, openPopover)
+                    ? renderWithHighlights(para.text, items, openPopover, t)
                     : para.text}
                 </span>
               </div>
@@ -235,9 +244,10 @@ function PassagePanelReview({ sections, activeSection, onSectionChange, evidence
 // ── Review: question list column ──────────────────────────────────────────────
 
 function ReviewListPanel({ perQuestion, qMeta, sections, activePopoverNum, openPopover }) {
+  const { t } = useLanguage()
   return (
     <div className="review-list-col">
-      <div className="rl-header">Questions</div>
+      <div className="rl-header">{t('Questions')}</div>
       {sections.map(sec => {
         const secQs = perQuestion.filter(pq => qMeta[pq.number]?.sectionId === sec.id)
         if (secQs.length === 0) return null
@@ -254,11 +264,11 @@ function ReviewListPanel({ perQuestion, qMeta, sections, activePopoverNum, openP
                   <span className={`rl-mark ${pq.correct ? 'rl-correct' : 'rl-wrong'}`}>
                     {pq.correct ? '✓' : '✗'}
                   </span>
-                  <span className="rl-answer">Answer: {answerDisplay}</span>
+                  <span className="rl-answer">{t('Answer')}: {answerDisplay}</span>
                   <button
                     className="rl-info-btn"
                     onClick={e => openPopover({ pq, meta }, e)}
-                    aria-label={`Open explanation for question ${pq.number}`}
+                    aria-label={t('Open explanation for question {n}', { n: pq.number })}
                   >ⓘ</button>
                 </div>
               )
@@ -273,6 +283,7 @@ function ReviewListPanel({ perQuestion, qMeta, sections, activePopoverNum, openP
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function ReadingResults() {
+  const { t, formatDate } = useLanguage()
   const { attemptId } = useParams()
 
   const { user } = useAuth()
@@ -289,6 +300,7 @@ export default function ReadingResults() {
   const [popover,        setPopover]       = useState(null)  // { item, anchorRect } | null
 
   const closePopover = useCallback(() => setPopover(null), [])
+  const { askInPanel } = useCoach()
 
   function openPopover(item, e) {
     setPopover({ item, anchorRect: e.currentTarget.getBoundingClientRect() })
@@ -302,7 +314,7 @@ export default function ReadingResults() {
         .eq('id', attemptId)
         .single()
 
-      if (e1 || !att) { setError('Result not found.'); setLoading(false); return }
+      if (e1 || !att) { setError(t('Result not found.')); setLoading(false); return }
       setAttempt(att)
 
       // Full content (with answers/explanations) is released only for the
@@ -319,22 +331,32 @@ export default function ReadingResults() {
     load()
   }, [attemptId])
 
-  if (loading) return <div className="results-loading" aria-live="polite">Loading results…</div>
-  if (error)   return <div className="results-error"><p>{error}</p><Link to="/reading">← Back to Reading</Link></div>
+  if (loading) return <div className="results-loading" aria-live="polite">{t('Loading results…')}</div>
+  if (error)   return <div className="results-error"><p>{t(error)}</p><Link to="/reading">{t('← Back to Reading')}</Link></div>
 
   const marked      = attempt.marked ?? {}
   const perQuestion = marked.perQuestion ?? []
   const sections    = test?.sections ?? []
 
   // Lookup: questionNumber → { question meta, group ref, sectionId }
-  const qMeta = {}
-  for (const sec of sections) {
-    for (const grp of sec.groups ?? []) {
-      for (const q of grp.questions ?? []) {
-        qMeta[q.number] = { ...q, sectionId: sec.id, group: grp }
-      }
-    }
+  const qMeta = questionLookup(sections)
+
+  function askAboutQuestion(pq, meta) {
+    setPopover(null)
+    askInPanel(pq.correct
+      ? t('Explain question {n} to me. Why is my answer right?', { n: pq.number })
+      : t('Explain question {n} to me. Why is my answer wrong, and how do I find the right one?', { n: pq.number }), {
+      material: questionMaterial({ skill: 'reading', pq, meta, sections }),
+    })
   }
+
+  function askAboutMistakes() {
+    askInPanel(t('Go through my mistakes in this test. What went wrong most, and how do I fix it?'), {
+      material: mistakesMaterial({ skill: 'reading', title: [testMeta.book, testMeta.label].filter(Boolean).join(', '), band: attempt.band, perQuestion: perQuestion, qMeta }),
+    })
+  }
+
+  const hasMistakes = perQuestion.some(q => !q.correct)
 
   // ── Results view ────────────────────────────────────────────────────────────
 
@@ -348,26 +370,28 @@ export default function ReadingResults() {
       <div className="results-page">
         <header className="results-head">
           <div>
-            <p className="results-kicker num">Reading · result</p>
+            <p className="results-kicker num">{t('Reading · result')}</p>
             <h1 className="results-title">
-              {testMeta.book ?? 'Academic Reading'}
+              {testMeta.book ?? t('Academic Reading')}
               {testMeta.label ? <span className="results-title-sep"> · {testMeta.label}</span> : null}
             </h1>
             <p className="results-when">
               {attempt.submitted_at
-                ? new Date(attempt.submitted_at).toLocaleDateString('en-GB',
-                    { day: 'numeric', month: 'long', year: 'numeric' })
+                ? formatDate(attempt.submitted_at, { day: 'numeric', month: 'long', year: 'numeric' })
                 : ''}
             </p>
           </div>
           <div className="results-head-actions">
-            <Link to="/dashboard" className="btn btn-outline">Dashboard</Link>
+            <Link to="/dashboard" className="btn btn-outline">{t('Dashboard')}</Link>
+            {hasMistakes && (
+              <button className="btn btn-outline" onClick={askAboutMistakes}>{t('Go through my mistakes')}</button>
+            )}
             {sections.length > 0 && (
               <button
                 className="btn btn-primary"
                 onClick={() => { setMode('review'); setPopover(null); setReviewSection(0) }}
               >
-                Review with feedback →
+                {t('Review with feedback →')}
               </button>
             )}
           </div>
@@ -375,27 +399,26 @@ export default function ReadingResults() {
 
         {sections.length === 0 && (
           <p className="results-review-note">
-            In-passage review isn’t available for this attempt — its test content has since
-            been updated. Your score and the correct answers are shown below.
+            {t('In-passage review isn’t available for this attempt — its test content has since been updated. Your score and the correct answers are shown below.')}
           </p>
         )}
 
         {/* ── The score, against the scale it is reported on ── */}
-        <section className="results-band-card" aria-label="Your band">
+        <section className="results-band-card" aria-label={t('Your band')}>
           <div className="results-figures">
             <div className="rfig rfig--band">
               <span className="rfig-val num">{attempt.band ?? '—'}</span>
-              <span className="rfig-lbl">Band</span>
+              <span className="rfig-lbl">{t('Band')}</span>
             </div>
             <div className="rfig">
               <span className="rfig-val num">
                 {marked.raw ?? 0}<span className="rfig-of">/{marked.total ?? perQuestion.length}</span>
               </span>
-              <span className="rfig-lbl">Correct</span>
+              <span className="rfig-lbl">{t('Correct')}</span>
             </div>
             <div className="rfig">
-              <span className="rfig-val num">{fmtDuration(attempt.duration_seconds)}</span>
-              <span className="rfig-lbl">Time taken</span>
+              <span className="rfig-val num">{attempt.duration_seconds ? durationText(attempt.duration_seconds, t) : '—'}</span>
+              <span className="rfig-lbl">{t('Time taken')}</span>
             </div>
           </div>
           {attempt.band != null && (
@@ -406,24 +429,24 @@ export default function ReadingResults() {
         {/* ── Where the marks went ── */}
         {byType.length > 0 && (
           <section className="results-panel" aria-labelledby="rt-h">
-            <h2 id="rt-h" className="results-section-title">Where the marks went</h2>
+            <h2 id="rt-h" className="results-section-title">{t('Where the marks went')}</h2>
             <TypeAccuracyChart
               rows={byType}
               limit={12}
-              caption="Accuracy in this test, weakest task type first."
+              caption={t('Accuracy in this test, weakest task type first.')}
             />
           </section>
         )}
 
         <div className="results-table-wrap">
-          <h2 className="results-section-title">Per-question breakdown</h2>
-          <table className="results-table" aria-label="Question results">
+          <h2 className="results-section-title">{t('Per-question breakdown')}</h2>
+          <table className="results-table" aria-label={t('Question results')}>
             <thead>
               <tr>
                 <th>#</th>
-                <th>Your answer</th>
-                <th>Correct answer</th>
-                <th>Result</th>
+                <th>{t('Your answer')}</th>
+                <th>{t('Correct answer')}</th>
+                <th>{t('Result')}</th>
               </tr>
             </thead>
             <tbody>
@@ -438,8 +461,8 @@ export default function ReadingResults() {
                     <td className="td-answer">{String(answer)}</td>
                     <td className="td-result">
                       {pq.correct
-                        ? <span className="badge-correct">✓ Correct</span>
-                        : <span className="badge-wrong">✗ Wrong</span>}
+                        ? <span className="badge-correct">{t('✓ Correct')}</span>
+                        : <span className="badge-wrong">{t('✗ Wrong')}</span>}
                     </td>
                   </tr>
                 )
@@ -474,15 +497,15 @@ export default function ReadingResults() {
           className="btn btn-outline btn-sm"
           onClick={() => { setMode('results'); setPopover(null) }}
         >
-          ← Back to results
+          {t('← Back to results')}
         </button>
-        <span className="review-toolbar-title">In-passage review</span>
-        <div className="review-textsize" role="group" aria-label="Text size">
-          <button className="review-textsize-btn" onClick={prefs.smallerText} disabled={!prefs.canShrink} aria-label="Decrease text size">A&minus;</button>
-          <button className="review-textsize-btn" onClick={prefs.biggerText} disabled={!prefs.canGrow} aria-label="Increase text size">A+</button>
+        <span className="review-toolbar-title">{t('In-passage review')}</span>
+        <div className="review-textsize" role="group" aria-label={t('Text size')}>
+          <button className="review-textsize-btn" onClick={prefs.smallerText} disabled={!prefs.canShrink} aria-label={t('Decrease text size')}>A&minus;</button>
+          <button className="review-textsize-btn" onClick={prefs.biggerText} disabled={!prefs.canGrow} aria-label={t('Increase text size')}>A+</button>
         </div>
         <span className="review-toolbar-score">
-          {marked.raw ?? 0} / {marked.total ?? perQuestion.length} correct
+          {t('{raw} of {total} correct', { raw: marked.raw ?? 0, total: marked.total ?? perQuestion.length })}
         </span>
       </div>
 
@@ -508,6 +531,7 @@ export default function ReadingResults() {
           item={popover.item}
           anchorRect={popover.anchorRect}
           onClose={closePopover}
+          onAskCoach={askAboutQuestion}
         />
       )}
     </div>

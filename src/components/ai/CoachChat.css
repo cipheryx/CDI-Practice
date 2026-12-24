@@ -1,0 +1,175 @@
+.coach-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* ── Messages ── */
+.coach-messages { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.coach-msg { display: flex; }
+.coach-msg--user { justify-content: flex-end; }
+.coach-msg--assistant { justify-content: flex-start; }
+.coach-bubble {
+  min-width: 0;
+  max-width: 88%;
+  padding: 0.7rem 0.95rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  border-radius: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.coach-msg--user .coach-bubble {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-bottom-right-radius: 4px;
+}
+.coach-msg--assistant .coach-bubble {
+  background: var(--color-card-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-bottom-left-radius: 4px;
+}
+
+/* ── Formatted replies ── */
+.coach-md { white-space: normal; }
+.coach-md > :first-child { margin-top: 0; }
+.coach-md > :last-child { margin-bottom: 0; }
+.coach-md p { margin: 0 0 0.55rem; }
+.coach-md .md-h { margin: 0.7rem 0 0.35rem; font-weight: 700; }
+.coach-md ul,
+.coach-md ol { margin: 0.3rem 0 0.6rem; padding-left: 1.35rem; }
+.coach-md li { margin: 0.15rem 0; }
+.coach-md strong { font-weight: 700; }
+.coach-md code {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85em;
+  padding: 0.05rem 0.3rem;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+.coach-md blockquote { margin: 0.4rem 0 0.6rem; padding: 0.5rem 0.8rem; background: var(--color-gold-light); border-left: 3px solid var(--color-gold); border-radius: 0 6px 6px 0; }
+.coach-md blockquote p:last-child { margin: 0; }
+.coach-md hr { margin: 0.8rem 0; border: 0; border-top: 1px solid var(--color-border); }
+
+/* ── Waiting and errors ── */
+.coach-typing { display: inline-flex; gap: 4px; align-items: center; min-height: 2.6rem; }
+.coach-typing span {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--color-text-muted);
+  animation: coach-blink 1.2s infinite ease-in-out both;
+}
+.coach-typing span:nth-child(2) { animation-delay: 0.2s; }
+.coach-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes coach-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+.coach-slow { align-self: center; margin-left: 0.75rem; font-size: var(--t-sm); color: var(--color-text-muted); }
+
+.coach-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.7rem 0.9rem;
+  font-size: var(--t-sm);
+  color: var(--color-error);
+  background: var(--color-error-bg);
+  border-radius: 12px;
+}
+.coach-error p { margin: 0; }
+
+/* ── Starters ── */
+.coach-hello { margin: 0 0 0.3rem; font-size: var(--t-md); line-height: 1.5; color: var(--color-text); max-width: 46ch; }
+.coach-starters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; }
+.coach-skill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem;
+  background: var(--color-card-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.coach-skill--reading   { --coach-ink: var(--color-skill-reading); }
+.coach-skill--listening { --coach-ink: var(--color-skill-listening); }
+.coach-skill--writing   { --coach-ink: var(--color-skill-writing); }
+.coach-skill h3 { margin: 0 0 0.35rem; font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--coach-ink); }
+.coach-skill button {
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.coach-skill button:hover:not(:disabled) { border-color: var(--coach-ink); }
+.coach-skill button:disabled { opacity: 0.6; cursor: default; }
+
+.coach-followups { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.coach-followups button, .coach-new {
+  min-height: 36px;
+  padding: 0.35rem 0.8rem;
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 99px;
+  cursor: pointer;
+}
+.coach-followups button:hover, .coach-new:hover { border-color: var(--color-primary); }
+
+/* ── Listening clip ── */
+.listen-card { margin: 0.6rem 0; padding: 0.8rem; border-radius: 12px; background: var(--color-skill-listening-bg); }
+.listen-card-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.listen-card button { min-height: 44px; padding: 0.4rem 1rem; font: inherit; font-weight: 600; border-radius: 10px; cursor: pointer; }
+.listen-play { color: var(--color-on-primary); background: var(--color-skill-listening); border: 0; }
+.listen-words { color: var(--color-skill-listening); background: none; border: 1px solid currentColor; }
+.listen-card .listen-script, .listen-card .listen-note { margin: 0.75rem 0 0; }
+
+/* ── Input ── */
+.coach-inputbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.7rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-card);
+}
+.coach-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 180px;
+  resize: none;
+  padding: 0.6rem 0.8rem;
+  font-family: inherit;
+  font-size: 1rem; /* under 16px, iPhones zoom the page on focus */
+  line-height: 1.4;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+.coach-input::placeholder { color: var(--color-text-muted); opacity: 1; }
+.coach-input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent); }
+
+.coach-send {
+  flex-shrink: 0;
+  width: 44px; height: 44px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+.coach-send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Inside the question pop-up on both results pages */
+.popover-coach { width: calc(100% - 2rem); margin: 0.9rem 1rem 1rem; }
