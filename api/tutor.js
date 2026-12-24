@@ -1,28 +1,12 @@
 import { generate, AiError } from './_lib/gemini.js'
 import { appDataMessage, repeatsInstructions, tutorSystem } from './_lib/prompts.js'
 import { enforceBurstLimit } from './_lib/burstLimit.js'
-import { isOwnReply, sealReply } from './_lib/replySeal.js'
+import { trustedHistory } from './_lib/history.js'
+import { sealReply } from './_lib/replySeal.js'
 import { readJson, sendJson, HttpError } from './_lib/http.js'
 import { requireUser, enforceDailyLimit } from './_lib/supabase.js'
 
-const MAX_TURNS = 16         // keep the prompt small on the free tier
-const MAX_CHARS = 8000       // per message: room for a pasted essay
 const MAX_CONTEXT_CHARS = 16000 // room for one passage or transcript section
-
-/** The recent chat, without empty messages or coach replies this server didn't write. */
-function trustedHistory(messages, userId) {
-  const kept = messages
-    .filter(m => m && typeof m.content === 'string' && m.content.trim())
-    .slice(-MAX_TURNS)
-    .filter(m => m.role !== 'assistant' || isOwnReply(userId, m))
-    .map(m => ({
-      role: m.role === 'assistant' ? 'assistant' : 'user',
-      content: m.role === 'assistant' ? m.content : m.content.slice(0, MAX_CHARS),
-    }))
-  // Trimming can leave a reply at the front; a conversation starts with the learner.
-  const firstUser = kept.findIndex(m => m.role === 'user')
-  return firstUser === -1 ? [] : kept.slice(firstUser)
-}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' })

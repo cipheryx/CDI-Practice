@@ -1,4 +1,4 @@
-.coach-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.coach-chat { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 
 /* ── Messages ── */
 .coach-messages { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.7rem; }
@@ -132,6 +132,7 @@
 /* ── Input ── */
 .coach-inputbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.5rem;
   margin: 0;
@@ -170,6 +171,26 @@
   transition: opacity 0.14s ease;
 }
 .coach-send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Photos ── */
+.coach-attach { flex-shrink: 0; display: grid; place-items: center; width: 44px; height: 44px; color: var(--color-text-muted); background: none; border: 1px solid var(--color-border); border-radius: 12px; cursor: pointer; }
+.coach-attach:hover { color: var(--color-primary); border-color: var(--color-primary); }
+.coach-tray { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.coach-thumb { position: relative; width: 64px; height: 64px; background: var(--color-card-alt); border: 1px solid var(--color-border); border-radius: 10px; }
+.coach-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 9px; }
+.coach-thumb button { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; font-size: 0.75rem; color: var(--color-card); background: var(--color-text); border: 2px solid var(--color-card); border-radius: 50%; cursor: pointer; }
+.coach-notice { flex-basis: 100%; margin: 0; font-size: var(--t-sm); color: var(--color-error); }
+
+.coach-photos { display: flex; flex-wrap: wrap; gap: 0.4rem; white-space: normal; }
+.coach-photos:not(:last-child) { margin-bottom: 0.5rem; }
+.coach-photo { display: grid; place-items: center; width: 140px; height: 140px; padding: 0; overflow: hidden; font-size: var(--t-sm); color: inherit; background: rgb(0 0 0 / 0.15); border: 0; border-radius: 10px; }
+.coach-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+button.coach-photo { cursor: zoom-in; }
+.coach-photo--missing { padding: 0.5rem; text-align: center; }
+.coach-viewer { margin: auto; max-width: 96vw; max-height: 96dvh; padding: 0; overflow: visible; background: none; border: 0; cursor: zoom-out; }
+.coach-viewer::backdrop { background: rgb(8 9 24 / 0.85); }
+.coach-viewer img { display: block; max-width: 94vw; max-height: 92dvh; border-radius: 10px; }
+.coach-viewer-close { position: absolute; top: 0.6rem; right: 0.6rem; width: 44px; height: 44px; font-size: 1rem; color: #fff; background: rgb(8 9 24 / 0.75); border: 0; border-radius: 50%; cursor: pointer; }
 
 /* Inside the question pop-up on both results pages */
 .popover-coach { width: calc(100% - 2rem); margin: 0.9rem 1rem 1rem; }

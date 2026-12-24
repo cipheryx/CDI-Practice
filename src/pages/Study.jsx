@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useAttempts } from '../lib/useAttempts'
 import { useTargetBand } from '../lib/useTargetBand'
 import { useCoach } from '../context/CoachContext'
-import { CoachChat } from '../components/ai/CoachChat'
+import { CoachRoom } from '../components/ai/CoachRoom'
 import { BandDial } from '../components/BandDial'
 import BandRule from '../components/BandRule'
 import TypeAccuracyChart from '../components/charts/TypeAccuracyChart'
@@ -50,7 +50,7 @@ export default function Study() {
   const status = readiness(attempts, target)
   const weakest = accuracyByType(attempts)
   const focus = weakestFocus(attempts)
-  const { messages, ask, reset } = useCoach()
+  const { ask } = useCoach()
   const hasResults = !loading && done.length > 0
 
   function teachFocus() {
@@ -67,11 +67,7 @@ export default function Study() {
 
       <div className={`study-coach${hasResults ? ' study-coach--sided' : ''}`}>
         <section className="study-chat" aria-label="AI coach">
-          <div className="study-chat-head">
-            <h2>{t('AI coach')}</h2>
-            {messages.length > 0 && <button className="coach-new" onClick={reset}>{t('New chat')}</button>}
-          </div>
-          <CoachChat />
+          <CoachRoom title={t('AI coach')} />
         </section>
 
         {hasResults && (

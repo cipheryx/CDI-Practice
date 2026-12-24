@@ -43,8 +43,6 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 }
-.study-chat-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: 0.6rem 1.25rem; border-bottom: 1px solid var(--color-border); }
-.study-chat-head h2 { margin: 0; font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; }
 .study-chat .coach-messages { padding: 1.25rem; }
 .study-chat .coach-bubble { max-width: min(68ch, 92%); }
 

@@ -61,19 +61,6 @@
   .tutor-panel { animation: none; }
 }
 
-.tutor-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 56px;
-  padding: 0.6rem 1.1rem;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-card-alt);
-}
-.tutor-header-title { font-family: var(--font-display, inherit); font-size: 1.05rem; font-weight: 600; color: var(--color-text); display: inline-flex; align-items: center; gap: 0.4rem; }
-.tutor-header-title .tutor-fab-spark { color: var(--color-gold); }
-
 @media (max-width: 520px) {
   .tutor-panel { right: 1rem; left: 1rem; width: auto; bottom: 4.8rem; height: min(70vh, 560px); }
   .tutor-fab { right: 1rem; bottom: 1rem; }

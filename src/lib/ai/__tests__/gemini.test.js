@@ -75,6 +75,15 @@ describe('generate', () => {
     expect(modelsCalled().map(m => m.includes('lite'))).toEqual([true, false])
   })
 
+  it('sends photos next to the words', async () => {
+    fetch.mockResolvedValueOnce(reply('ok'))
+    await ask({ messages: [{ role: 'user', content: 'What is this?', photos: ['/9j/AA=='] }] })
+    expect(JSON.parse(fetch.mock.calls[0][1].body).contents[0].parts).toEqual([
+      { inlineData: { mimeType: 'image/jpeg', data: '/9j/AA==' } },
+      { text: 'What is this?' },
+    ])
+  })
+
   it('puts GEMINI_MODEL first and keeps the key out of the URL', async () => {
     vi.stubEnv('GEMINI_MODEL', 'my-model')
     fetch.mockResolvedValueOnce(reply('ok'))

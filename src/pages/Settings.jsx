@@ -14,6 +14,7 @@ import { PasswordInput } from '../components/PasswordInput'
 import { evaluatePassword, firstPasswordProblem } from '../lib/passwordPolicy'
 import { backgroundsForTheme } from '../lib/backgrounds'
 import { supabase } from '../lib/supabase'
+import { deleteAllPhotos } from '../lib/ai/chatStore'
 import { useLanguage } from '../i18n/LanguageContext'
 import { LANGUAGES, msg } from '../i18n/translate'
 import './Settings.css'
@@ -339,6 +340,7 @@ function DeleteAccountRow({ user, count }) {
     if (!user || !ready) return
     setState('deleting')
     // Remove the candidate's data first…
+    await deleteAllPhotos().catch(err => console.warn('[settings] coach photos not removed:', err))
     await supabase.from('attempts').delete().eq('user_id', user.id)
     // …then the auth record itself, if the optional RPC has been installed
     // (supabase/phase11-delete-account.sql). Ignored if it isn't.

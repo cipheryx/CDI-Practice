@@ -13,7 +13,7 @@ export function getWritingFeedback({ task, promptText, essay, minWords, language
 
 /**
  * Send the conversation to the tutor and get the next reply.
- * @param messages [{ role: 'user'|'assistant', content, seal? }]
+ * @param messages [{ role: 'user'|'assistant', content, seal?, photos?, hasOlderPhotos? }], see withPhotoData
  * @param context  short human-readable string about where the learner is
  * @param language the page language, for when the message itself could be in any
  * @returns the reply as a message. Keep its `seal`: the server ignores coach messages without one.

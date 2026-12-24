@@ -49,7 +49,7 @@ function buildBody({ system, messages, json, temperature, maxTokens }) {
   return JSON.stringify({
     contents: messages.map(m => ({
       role: m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: m.content }],
+      parts: [...(m.photos ?? []).map(data => ({ inlineData: { mimeType: 'image/jpeg', data } })), { text: m.content }],
     })),
     safetySettings: SAFETY_SETTINGS,
     generationConfig: {
@@ -107,7 +107,7 @@ async function askModel(model, body, { key, json, timeoutMs }) {
  *
  * @param {object}   opts
  * @param {string}   opts.system       system instruction (persona + rules)
- * @param {Array<{role:'user'|'assistant', content:string}>} opts.messages
+ * @param {Array<{role:'user'|'assistant', content:string, photos?:string[]}>} opts.messages  photos are base64 JPEGs
  * @param {'chat'|'marking'} [opts.purpose] which models to try first
  * @param {boolean} [opts.json]        ask the model to return application/json
  * @param {number}  [opts.temperature]

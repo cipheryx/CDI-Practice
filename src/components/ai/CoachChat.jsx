@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useCoach } from '../../context/CoachContext'
 import { FOLLOW_UPS, replyLanguage } from '../../lib/ai/replyLanguage'
 import { splitCoachMessage } from '../../lib/ai/coachMessage'
+import { CoachInput } from './CoachInput'
+import { CoachPhotos } from './CoachPhotos'
 import { CoachStarters } from './CoachStarters'
 import { ListenCard } from './ListenCard'
 import { Markdown } from './Markdown'
@@ -10,7 +12,6 @@ import { msg } from '../../i18n/translate'
 import './CoachChat.css'
 
 const WRITING_TEMPLATE = msg('Please check my writing.\n\nTask: \n\nMy answer: ')
-const MAX_INPUT_CHARS = 8000
 const SLOW_AFTER_MS = 12_000
 
 function CoachReply({ content }) {
@@ -38,7 +39,7 @@ function Thinking() {
 /** The conversation: starters when empty, then messages, follow-ups and the input. */
 export function CoachChat({ skills, autoFocus = false }) {
   const { t } = useLanguage()
-  const { messages, isBusy, error, ask, retry } = useCoach()
+  const { messages, isLoading, isBroken, isBusy, error, ask, retry } = useCoach()
   const [input, setInput] = useState('')
   const scrollRef = useRef(null)
   const inputRef = useRef(null)
@@ -60,25 +61,6 @@ export function CoachChat({ skills, autoFocus = false }) {
     box.scrollTop = isReply && latest ? latest.offsetTop - 12 : box.scrollHeight
   }, [messages, isBusy, error]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    const box = inputRef.current
-    if (!box) return
-    box.style.height = 'auto'
-    box.style.height = `${box.scrollHeight + 2}px`
-  }, [input])
-
-  function submit() {
-    if (!input.trim() || isBusy) return
-    ask(input)
-    setInput('')
-  }
-
-  function onKeyDown(e) {
-    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
-    e.preventDefault()
-    submit()
-  }
-
   function startWriting() {
     const template = t(WRITING_TEMPLATE)
     setInput(template)
@@ -92,7 +74,9 @@ export function CoachChat({ skills, autoFocus = false }) {
   return (
     <div className="coach-chat">
       <div className="coach-messages" ref={scrollRef} aria-live="polite">
-        {messages.length === 0 && (
+        {isLoading && <p className="coach-hello" role="status">{t('Opening the chat…')}</p>}
+        {isBroken && <p className="coach-hello" role="alert">{t('This chat could not be opened. Reload the page to try again.')}</p>}
+        {messages.length === 0 && !isLoading && !isBroken && (
           <>
             <p className="coach-hello">{t('What shall we work on? Pick a start, or ask me anything about IELTS or English.')}</p>
             <CoachStarters skills={skills} onPasteWriting={startWriting} />
@@ -101,6 +85,7 @@ export function CoachChat({ skills, autoFocus = false }) {
         {messages.map((m, i) => (
           <div key={i} className={`coach-msg coach-msg--${m.role}`}>
             <div className={`coach-bubble${m.role === 'assistant' ? ' coach-md' : ''}`}>
+              {m.photos && <CoachPhotos paths={m.photos} />}
               {m.role === 'assistant' ? <CoachReply content={m.content} /> : m.content}
             </div>
           </div>
@@ -119,20 +104,13 @@ export function CoachChat({ skills, autoFocus = false }) {
         )}
       </div>
 
-      <form className="coach-inputbar" onSubmit={e => { e.preventDefault(); submit() }}>
-        <textarea
-          ref={inputRef}
-          className="coach-input"
-          rows={1}
-          value={input}
-          maxLength={MAX_INPUT_CHARS}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={t('Ask a question or paste your writing')}
-          aria-label={t('Message to the coach')}
-        />
-        <button type="submit" className="coach-send" disabled={isBusy || !input.trim()} aria-label={t('Send')}>↑</button>
-      </form>
+      <CoachInput
+        value={input}
+        onChange={setInput}
+        inputRef={inputRef}
+        isDisabled={isBusy || isLoading || isBroken}
+        onSend={(text, photos) => { ask(text, { photos }); setInput('') }}
+      />
     </div>
   )
 }

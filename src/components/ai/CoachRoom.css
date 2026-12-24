@@ -1,0 +1,27 @@
+.coach-room { container-type: inline-size; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.coach-room-head { display: flex; align-items: center; gap: 0.75rem; min-height: 56px; padding: 0.6rem 1rem; border-bottom: 1px solid var(--color-border); }
+.coach-room-head h2 { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--t-lg); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coach-list-toggle {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  min-height: 36px; padding: 0.35rem 0.7rem 0.35rem 0.5rem;
+  font: inherit; font-size: var(--t-sm); font-weight: 600;
+  color: var(--color-text); background: none;
+  border: 1px solid var(--color-border); border-radius: 99px; cursor: pointer;
+}
+.coach-list-toggle:hover, .is-list-open .coach-list-toggle { color: var(--color-primary); border-color: var(--color-primary); }
+.coach-new { white-space: nowrap; }
+
+.coach-room-body { position: relative; flex: 1; min-height: 0; display: flex; }
+.coach-room .chat-list { display: none; }
+.is-list-open .chat-list { display: block; position: absolute; inset: 0; z-index: 1; }
+.is-list-open .coach-chat { visibility: hidden; }
+
+@container (min-width: 700px) {
+  .coach-list-toggle { display: none; }
+  .coach-room .chat-list { display: block; position: static; flex: 0 0 232px; border-right: 1px solid var(--color-border); }
+  .coach-room .coach-chat { visibility: visible; }
+}
+@container (max-width: 380px) {
+  .coach-room-head { justify-content: space-between; padding-inline: 0.75rem; }
+  .coach-room-head h2 { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); } /* no room, still read out */
+}

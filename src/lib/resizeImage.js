@@ -27,7 +27,31 @@ export async function resizeToSquare(file, size = 256) {
   return blob
 }
 
-function readAsDataURL(file) {
+const JPEG_QUALITIES = [0.85, 0.7, 0.5]
+const MAX_PHOTO_BYTES = 500_000
+
+/** Shrink an image to fit a square of `maxSide`, keeping its shape. Returns a JPEG of at most ~500 KB. */
+export async function resizeToFit(file, maxSide) {
+  const img = await loadImage(await readAsDataURL(file))
+  const scale = Math.min(1, maxSide / Math.max(img.width, img.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(img.width * scale))
+  canvas.height = Math.max(1, Math.round(img.height * scale))
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#fff' // JPEG has no transparency: a see-through chart would turn black
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+
+  let blob = null
+  for (const quality of JPEG_QUALITIES) {
+    blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality))
+    if (blob && blob.size <= MAX_PHOTO_BYTES) break
+  }
+  if (!blob) throw new Error('Could not process that image.')
+  return blob
+}
+
+export function readAsDataURL(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(reader.result)
