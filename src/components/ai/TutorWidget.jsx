@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useCoach } from '../../context/CoachContext'
+import { Logo } from '../Logo'
 import { CoachRoom } from './CoachRoom'
 import { SKILL_KEYS } from './CoachStarters'
 import { useLanguage } from '../../i18n/LanguageContext'
@@ -28,7 +29,7 @@ export function TutorWidget() {
         aria-label={isPanelOpen ? t('Close the coach') : t('Ask the coach')}
         aria-expanded={isPanelOpen}
       >
-        {isPanelOpen ? '✕' : <span className="tutor-fab-label"><span className="tutor-fab-spark">✦</span> {t('Ask the coach')}</span>}
+        {isPanelOpen ? '✕' : <><Logo size={20} /><span className="tutor-fab-label">{t('Ask the coach')}</span></>}
       </button>
 
       {isPanelOpen && (

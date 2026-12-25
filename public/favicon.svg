@@ -1,12 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-width="5.4">
-  <rect width="32" height="32" rx="8" fill="#171C48"/>
-  <path d="M 21.41 22.68 A 8.6 8.6 0 0 1 18.32 24.28" stroke="#fff"/>
-  <path d="M 17.44 24.48 A 8.6 8.6 0 0 1 13.97 24.36" stroke="#fff"/>
-  <path d="M 13.11 24.1 A 8.6 8.6 0 0 1 10.13 22.29" stroke="#fff"/>
-  <path d="M 9.51 21.64 A 8.6 8.6 0 0 1 7.81 18.61" stroke="#fff"/>
-  <path d="M 7.58 17.74 A 8.6 8.6 0 0 1 7.58 14.26" stroke="#fff"/>
-  <path d="M 7.81 13.39 A 8.6 8.6 0 0 1 9.51 10.36" stroke="#fff"/>
-  <path d="M 10.13 9.71 A 8.6 8.6 0 0 1 13.11 7.9" stroke="#E3B355"/>
-  <path d="M 13.97 7.64 A 8.6 8.6 0 0 1 17.44 7.52" stroke="#E3B355"/>
-  <path d="M 18.32 7.72 A 8.6 8.6 0 0 1 21.41 9.32" stroke="#E3B355"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#131417"/>
+  <path d="M36 14h-3a18 18 0 0 0 0 36h3v-8.4h-3a9.6 9.6 0 0 1 0-19.2h3z" fill="#F4F3EF"/>
+  <path d="M40.5 14H48v36h-7.5z" fill="#F2B045"/>
 </svg>

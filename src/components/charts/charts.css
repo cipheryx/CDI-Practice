@@ -42,12 +42,12 @@
 
 .chart-swatch--target {
   height: 0;
-  border-top: 2px dashed var(--color-gold);
+  border-top: 2px dashed var(--color-text-muted);
   border-radius: 0;
   width: 14px;
 }
 
-.chart-legend-item--target { color: var(--color-gold); }
+.chart-legend-item--target { color: var(--color-text-muted); }
 
 /* ── SVG text ── */
 

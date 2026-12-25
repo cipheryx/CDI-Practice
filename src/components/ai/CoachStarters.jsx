@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useCoach } from '../../context/CoachContext'
 import { lastEssayMaterial, lastTestMaterial } from '../../lib/ai/lastWork'
 import { fetchAttempts } from '../../lib/useAttempts'
+import '../panels/Panels.css'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { msg } from '../../i18n/translate'
 
@@ -67,7 +68,9 @@ export function CoachStarters({ skills = SKILL_KEYS, onPasteWriting }) {
         const isOff = isBusy || loadingSkill !== null
         return (
           <section key={key} className={`coach-skill coach-skill--${key}`} aria-label={t(skill.name)}>
-            <h3>{t(skill.name)}</h3>
+            <div className={`coach-skill-top skill-block--${key}`}>
+              <h3>{t(skill.name)}</h3>
+            </div>
             <button onClick={() => ask(t(skill.teach), { material: null })} disabled={isOff}>{t('Teach me')}</button>
             <button onClick={() => ask(t(skill.quiz), { material: null })} disabled={isOff}>
               {key === 'writing' ? t('Plan an essay with me') : t('Quiz me')}

@@ -45,7 +45,6 @@ export default function Settings() {
   return (
     <div className="settings">
       <header className="settings-head">
-        <p className="settings-kicker num">{t('Account')}</p>
         <h1 className="settings-title">{t('Settings')}</h1>
       </header>
 
@@ -223,7 +222,7 @@ function GeneralSection({ user, name, color, avatarUrl }) {
 
       <Row label={t('Appearance')} help={t('Match your device, or pick a look.')}>
         <div className="setting-seg" role="group" aria-label={t('Appearance')}>
-          {[['system', t('Device')], ['light', t('☀ Light')], ['dark', t('☾ Dark')]].map(([m, lbl]) => (
+          {[['system', t('Device')], ['light', t('Light')], ['dark', t('Dark')]].map(([m, lbl]) => (
             <button key={m}
               className={`setting-seg-opt${mode === m ? ' is-active' : ''}`}
               onClick={() => setMode(m)} aria-pressed={mode === m}

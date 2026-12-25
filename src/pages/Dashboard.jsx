@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useAttempts } from '../lib/useAttempts'
 import { useTargetBand } from '../lib/useTargetBand'
-import { BandDial } from '../components/BandDial'
-import { Scene3D } from '../components/Scene3D'
-import { SkillArt } from '../components/SkillArt'
+import { BandStairs } from '../components/BandStairs'
 import BandTrendChart from '../components/charts/BandTrendChart'
 import TypeAccuracyChart from '../components/charts/TypeAccuracyChart'
+import { LeaningPanel } from '../components/panels/Panels'
+import { NavIcon } from '../components/NavIcon'
 import { Skeleton } from '../components/Skeleton'
 import {
   bandTrend,
@@ -47,11 +47,11 @@ function greeting() {
 }
 
 const MODULES = [
-  { key: 'r', to: '/reading',   title: msg('Reading'),
+  { key: 'reading', to: '/reading',   title: msg('Reading'),
     desc: msg('Three passages · 40 questions · 60 minutes') },
-  { key: 'l', to: '/listening', title: msg('Listening'),
+  { key: 'listening', to: '/listening', title: msg('Listening'),
     desc: msg('Four sections · 40 questions · Audio plays once') },
-  { key: 'w', to: '/writing',   title: msg('Writing'),
+  { key: 'writing', to: '/writing',   title: msg('Writing'),
     desc: msg('Task 1 charts · Task 2 essays · Full timed test') },
 ]
 
@@ -87,6 +87,7 @@ export default function Dashboard() {
     <div className="dash">
       {/* ── Hero: who you are, where you stand, what to do next ──────────── */}
       <header className="dash-hero on-ink">
+        <BandStairs current={progress.current} target={target} />
         <div className="dash-hero-copy">
           <p className="dash-hello">{t(greeting())}, {displayName}</p>
           <h1 className="dash-line">
@@ -120,30 +121,31 @@ export default function Dashboard() {
               <button className="dash-change" onClick={() => setEditingTarget(true)}>{t('Change target')}</button>
             </div>
           )}
-
-          {done.length > 0 && (
-            <dl className="dash-stats">
-              <Stat label={done.length === 1 ? t('Test done') : t('Tests done')} value={done.length} />
-              <Stat label={t('Day streak')} value={streak} />
-              {progress.perSkill.reading != null && <Stat label={t('Best Reading')} value={progress.perSkill.reading} />}
-              {progress.perSkill.listening != null && <Stat label={t('Best Listening')} value={progress.perSkill.listening} />}
-            </dl>
-          )}
         </div>
 
-        <div className="dash-dial" role="img" aria-label={dialLabel(progress.current, target, t)}>
-          <Scene3D
-            scene="dial"
-            value={progress.current ?? 0}
-            target={target}
-            fallback={<BandDial className="dial--field dial--intro" value={progress.current ?? 0} target={target} />}
-          />
-          <div className="dash-dial-centre">
-            <span className="dash-dial-val">{progress.current ?? '–'}</span>
-            <span className="dash-dial-lbl">{progress.current == null ? t('No band yet') : t('Your band')}</span>
-          </div>
+        <div className="dash-band">
+          <span className="dash-band-name">{progress.current == null ? t('No band yet') : t('Your band')}</span>
+          {progress.current != null && <span className="dash-band-value">{progress.current.toFixed(1)}</span>}
         </div>
       </header>
+
+      {/* ── The three papers ── */}
+      <section className="dash-modules" aria-label={t('Practice modules')}>
+        {MODULES.map(m => {
+          const best = progress.perSkill[m.key]
+          return (
+            <Link key={m.key} to={m.to} className={`dash-mod skill-block--${m.key}`}>
+              <LeaningPanel skill={m.key} />
+              <h2 className="dash-mod-heading">{t(m.title)}</h2>
+              <p className="dash-mod-desc">{t(m.desc)}</p>
+              <span className="dash-mod-foot">
+                {best != null && <span className="dash-mod-best">{t('Your band')} <b>{best.toFixed(1)}</b></span>}
+                <span className="dash-mod-go"><NavIcon name="go" /></span>
+              </span>
+            </Link>
+          )
+        })}
+      </section>
 
       {/* ── Analytics ────────────────────────────────────────────────────── */}
       {done.length > 0 && (
@@ -165,7 +167,12 @@ export default function Dashboard() {
             )}
           </article>
 
-          <article className="dash-panel">
+          <dl className="dash-tallies">
+            <Stat label={t('Day streak')} value={streak} />
+            <Stat label={done.length === 1 ? t('Test done') : t('Tests done')} value={done.length} />
+          </dl>
+
+          <article className="dash-panel dash-panel--focus">
             <div className="dash-panel-head">
               <h2>{t('Focus next')}</h2>
             </div>
@@ -179,20 +186,6 @@ export default function Dashboard() {
           </article>
         </section>
       )}
-
-      {/* ── Modules ──────────────────────────────────────────────────────── */}
-      <section aria-label={t('Practice modules')}>
-        <h2 className="dash-section-title">{t('Practise')}</h2>
-        <div className="dash-modules">
-          {MODULES.map(m => (
-            <Link key={m.key} to={m.to} className={`dash-mod dash-mod--${m.key}`}>
-              <div className="dash-mod-art"><SkillArt skill={m.key} /></div>
-              <h3 className="dash-mod-heading">{t(m.title)}</h3>
-              <p className="dash-mod-desc">{t(m.desc)}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       {/* ── Recent results ───────────────────────────────────────────────── */}
       <section aria-label={t('Recent results')}>
@@ -244,11 +237,6 @@ export default function Dashboard() {
       </section>
     </div>
   )
-}
-
-function dialLabel(current, target, t) {
-  const now = current == null ? t('No band yet') : `${t('Your band')}: ${current}`
-  return target == null ? now : `${now}, ${t('Target')}: ${target}`
 }
 
 function Stat({ label, value }) {

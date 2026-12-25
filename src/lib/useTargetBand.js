@@ -11,6 +11,7 @@ import { supabase } from './supabase'
  */
 
 const KEY = 'cdi-target-band'
+const CHANGED = 'cdi-target-band-changed'
 
 export function readLocalTarget() {
   try {
@@ -54,9 +55,16 @@ export function useTargetBand(user) {
     return () => { cancelled = true }
   }, [user])
 
+  // The sidebar and the page each use this hook; a save in one reaches the other.
+  useEffect(() => {
+    const onChanged = event => setTarget(event.detail)
+    window.addEventListener(CHANGED, onChanged)
+    return () => window.removeEventListener(CHANGED, onChanged)
+  }, [])
+
   const save = useCallback(async (band) => {
-    setTarget(band)
     writeLocal(band)
+    window.dispatchEvent(new CustomEvent(CHANGED, { detail: band }))
     if (!user) return
 
     const { error } = await supabase

@@ -52,7 +52,8 @@ export function LanguageProvider({ initial, children }) {
       setLanguage,
       t: (key, vars) => fillText(findText(dictionary, language, key, vars), vars),
       tNodes: (key, vars) => fillNodes(findText(dictionary, language, key, vars), vars),
-      formatDate: (iso, options) => new Date(iso).toLocaleDateString(locale, options),
+      // Chrome has no short Uzbek month names ("M12"), so Uzbek dates are written in numbers
+      formatDate: (iso, options) => new Date(iso).toLocaleDateString(locale, language === 'uz' && options?.month ? { ...options, month: 'numeric' } : options),
     }
   }, [language, dictionary, setLanguage])
 

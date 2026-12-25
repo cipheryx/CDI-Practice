@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useAttempts } from '../lib/useAttempts'
 import { useTargetBand } from '../lib/useTargetBand'
+import { glideTo } from '../lib/motion'
 import { useCoach } from '../context/CoachContext'
 import { CoachRoom } from '../components/ai/CoachRoom'
-import { BandDial } from '../components/BandDial'
 import BandRule from '../components/BandRule'
 import TypeAccuracyChart from '../components/charts/TypeAccuracyChart'
 import { SkeletonPanel } from '../components/Skeleton'
@@ -51,42 +51,19 @@ export default function Study() {
   const weakest = accuracyByType(attempts)
   const focus = weakestFocus(attempts)
   const { ask } = useCoach()
-  const hasResults = !loading && done.length > 0
 
   function teachFocus() {
     ask(t('Teach me how to answer "{type}" questions in IELTS {skill}. Then give me one to try.', { type: focus.type, skill: SKILL_LABEL[focus.skill] }), { material: null })
-    window.scrollTo({ top: 0 })
+    glideTo(0)
   }
 
   return (
     <div className="study">
-      <header className="study-head">
-        <h1 className="study-title">{t('Your coach')}</h1>
-        <p className="study-verdict">{t('It teaches you, quizzes you and checks your work in Listening, Reading and Writing.')}</p>
-      </header>
+      <h1 className="sr-only">{t('Your coach')}</h1>
 
-      <div className={`study-coach${hasResults ? ' study-coach--sided' : ''}`}>
-        <section className="study-chat" aria-label="AI coach">
-          <CoachRoom title={t('AI coach')} />
-        </section>
-
-        {hasResults && (
-          <aside className="study-side" aria-label={t('Where you stand')}>
-            <div className="study-dial-card">
-              <BandDial
-                className="dial--field study-dial"
-                value={progress.current ?? 0}
-                target={target}
-                label={`${t('Band')} ${progress.current}${target ? `, ${t('Target')} ${target}` : ''}`}
-              >
-                <span className="study-dial-num">{progress.current}</span>
-              </BandDial>
-              <p>{verdict(status, target, t)}</p>
-            </div>
-            {focus && <FocusCard focus={focus} onTeach={teachFocus} />}
-          </aside>
-        )}
-      </div>
+      <section className="study-chat" aria-label="AI coach">
+        <CoachRoom title={t('AI coach')} />
+      </section>
 
       {loading ? (
         <SkeletonPanel lines={4} />
@@ -94,6 +71,11 @@ export default function Study() {
         <EmptyState target={target} saveTarget={saveTarget} />
       ) : (
         <>
+          <div className="study-stand">
+            <h2 className="study-section-h">{t('Where you stand')}</h2>
+            <p className="study-verdict">{verdict(status, target, t)}</p>
+          </div>
+
           {/* ── Readiness gauge ─────────────────────────────────────────── */}
           <section className="study-gauge" aria-label={t('Your readiness')}>
             <BandRule current={progress.current} predicted={status.predicted} target={target} />
@@ -125,9 +107,10 @@ export default function Study() {
           </section>
 
           {/* ── Accuracy ────────────────────────────────────────────────── */}
-          <section>
+          <section className={focus ? 'study-pair' : undefined}>
+            {focus && <FocusCard focus={focus} onTeach={teachFocus} />}
             <article className="study-panel">
-              <p className="study-panel-kicker num">{t('Accuracy by task type')}</p>
+              <h3 className="study-panel-h">{t('Accuracy by task type')}</h3>
               {weakest.length > 0
                 ? <TypeAccuracyChart rows={weakest} limit={8} />
                 : <p className="study-focus-note">{t('No task-type data yet.')}</p>}

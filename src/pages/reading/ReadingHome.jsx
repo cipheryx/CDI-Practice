@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
 import { useTestHistory } from '../../lib/useTestHistory'
-import { Scene3D } from '../../components/Scene3D'
 import { TestCard } from '../../components/TestCard'
 import { Skeleton } from '../../components/Skeleton'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { LeaningPanel } from '../../components/panels/Panels'
 import './ReadingHome.css'
 
 function countQuestions(content) {
@@ -96,12 +96,12 @@ export default function ReadingHome() {
   if (selectedBook === null) {
     return (
       <div className="rh-page rh-page--wide" data-skill="reading">
-        <header className="rh-header rh-header--object">
+        <header className="rh-header rh-header--object skill-block--reading">
           <h1 className="rh-title">{t('Reading')}</h1>
           <p className="rh-subtitle">
             {t('Choose a test collection to see available tests. You will have 60 minutes to complete a full Academic Reading paper.')}
           </p>
-          <div className="rh-object"><Scene3D scene="book" /></div>
+          <LeaningPanel skill="reading" />
         </header>
 
         {error && <p className="rh-error" role="alert">{t(error)}</p>}

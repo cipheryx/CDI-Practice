@@ -4,13 +4,15 @@
   padding: 0;
 }
 
-:root {
+/* .daylight keeps a part of the page light in both themes */
+:root, .daylight {
   /* ═══ TYPE ═══
      Geologica carries voice (headlines, brand); it covers Latin, Uzbek and Cyrillic.
      IBM Plex Sans is the instrument face — UI, exam chrome, body.
-     IBM Plex Mono is reserved for measured values: bands, timers, counts. */
+     IBM Plex Mono is for code and the exam clock only. */
   --font: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-display: 'Geologica', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-poster: 'Sofia Sans Extra Condensed', 'Geologica', 'Arial Narrow', sans-serif; /* big headlines only */
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Type scale (1.25 major third, 16px base) */
@@ -24,36 +26,39 @@
   --t-3xl:  3rem;
   --t-4xl:  4rem;
 
-  /* ── Field: the ink ground; brass: the one accent on it ── */
-  --field: #171C48;
-  --field-deep: #10143A;
+  /* ── Field: the deep teal of the front page film; amber: the highlighter, the one accent on it ── */
+  --field: #101852;
+  --field-deep: #0A103C;
   --field-text-dim: rgba(255, 255, 255, 0.76);
-  --hl: #E3B355;
-  --on-hl: #171A35;
+  --hl: #FFDE3D;
+  --on-hl: #0A103C;
+  --pen: #2334F5;
+  --night: #0A103C;
+  --red-pen: #FF6A4D;
 
   /* ── Core palette ── */
-  --color-primary: #3539A6;
-  --color-primary-dark: #282B85;
+  --color-primary: #2334F5;
+  --color-primary-dark: #1524C9;
   /* Foreground that sits on --color-primary. Flips in dark mode, where the
      primary lightens and white text would fall below contrast. */
   --color-on-primary: #ffffff;
-  --color-accent: #E9EBF7;
-  --color-text: #171A35;
-  --color-text-muted: #585D79;
-  --color-bg: #F5F6FA;
+  --color-accent: #E3E8FB;
+  --color-text: #17191E;
+  --color-text-muted: #5B5F69;
+  --color-bg: #F3F5FC;
   --color-white: #ffffff;
-  --color-border: #DDE0EB;
+  --color-border: #DADFF0;
 
   /* ── Ink: the deep ground used by hero / auth / footer ── */
-  --ink:    #141738;
-  --ink-2:  #1C2050;
-  --ink-3:  #282D66;
+  --ink:    #101852;
+  --ink-2:  #1B2468;
+  --ink-3:  #2B369A;
   --ink-rule: rgba(255, 255, 255, 0.10);
   --ink-text: rgba(255, 255, 255, 0.94);
   --ink-text-dim: rgba(255, 255, 255, 0.60);
 
   /* Hairline rule — the tick colour of the band scale */
-  --rule: #DDE0EB;
+  --rule: #DCDEE0;
 
   /* ── Chart series ──
      Categorical, assigned by entity (never by rank) so a filter that changes
@@ -62,38 +67,38 @@
      floor, CVD separation, normal-vision floor and contrast all pass. Adjacent
      tritan separation sits in the 6–8 floor band, which is legal here because
      identity is also carried by the legend and direct end-labels. */
-  --chart-reading: #2563EB;
-  --chart-listening: #059669;
-  --chart-grid: #E4EAF2;
+  --chart-reading: #2334F5;
+  --chart-listening: #8A6400;
+  --chart-grid: #E3E8FB;
   --chart-axis: #8894A6;
 
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
 
-  --shadow-sm: 0 1px 2px rgba(16, 27, 45, 0.06);
-  --shadow: 0 2px 12px rgba(16, 27, 45, 0.08);
-  --shadow-lg: 0 18px 48px -12px rgba(10, 20, 36, 0.28);
+  --shadow-sm: 0 1px 2px rgba(19, 20, 23, 0.05);
+  --shadow: 0 10px 30px -14px rgba(19, 20, 23, 0.22);
+  --shadow-lg: 0 30px 70px -28px rgba(19, 20, 23, 0.38);
 
   /* ── Gold accent (achievement) ── */
-  --color-gold: #80590B;
-  --color-gold-light: #F7EDD6;
+  --color-gold: #8A5A0A;
+  --color-gold-light: #FBEFD8;
 
   /* ── Card / surface roles ── */
   --color-card: #ffffff;
-  --color-card-alt: #F7F8FC;
-  --color-card-3: #ECEEF7;
-  --color-review-bg: #F5F6FA;
+  --color-card-alt: #F8F9FE;
+  --color-card-3: #E8ECF9;
+  --color-review-bg: #F3F5FC;
 
   /* ── Extended text shades ── */
-  --color-text-dark: #171A35;
-  --color-text-medium: #31354F;
-  --color-text-dim: #54596F;
-  --color-text-faint: #62677F;
+  --color-text-dark: #17191E;
+  --color-text-medium: #33363D;
+  --color-text-dim: #555963;
+  --color-text-faint: #62666F;
 
   /* ── Decorative / table borders ── */
-  --color-border-blue: #D3D7E8;
-  --color-border-table: #E5E7F0;
+  --color-border-blue: #D2D5D9;
+  --color-border-table: #E4E6E8;
 
   /* ── Flag button ── */
   --color-flag-bg: #ffffff;
@@ -114,7 +119,7 @@
   --color-pal-flagged: #d97706;
 
   /* ── Band score cards ── */
-  --color-band-default-bg: #ECEEF7;
+  --color-band-default-bg: #ECEDEE;
   --color-band-high-bg: #d1fae5;
   --color-band-high: #047052;
   --color-band-mid-bg: #fef3c7;
@@ -128,12 +133,12 @@
   --color-ev-mixed: #fef9c3;
 
   /* ── Skill tags ── */
-  --color-skill-reading-bg: #ECEEF9;
-  --color-skill-reading: #3539A6;
-  --color-skill-listening-bg: #E4F1ED;
-  --color-skill-listening: #0B6654;
-  --color-skill-writing-bg: #F8EBE6;
-  --color-skill-writing: #A23F27;
+  --color-skill-reading-bg: #E3E7FF;
+  --color-skill-reading: #2334F5;
+  --color-skill-listening-bg: #FFF3B8;
+  --color-skill-listening: #735300;
+  --color-skill-writing-bg: #FFE6DF;
+  --color-skill-writing: #B5310F;
 
   /* ── Status badges (correct / wrong) ── */
   --color-badge-correct-bg: #d1fae5;
@@ -175,7 +180,7 @@
 
   /* ── Review popover ── */
   --color-popover-bg: #ffffff;
-  --color-popover-header-bg: #F1F2F9;
+  --color-popover-header-bg: #F1F2F3;
   --color-popover-paraphrase-bg: #faf5ff;
   --color-popover-paraphrase: #6d28d9;
 }
@@ -184,54 +189,54 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --field: #1A1F4B;
-  --field-deep: #12153A;
+  --field: #141C52;
+  --field-deep: #060A26;
 
-  --color-primary: #A9B0F2;
-  --color-primary-dark: #C4C9F8;
-  --color-on-primary: #111328;
-  --color-accent: #272C56;
-  --color-text: #ECEDF7;
-  --color-text-muted: #A8ACC8;
-  --color-bg: #0E1021;
-  --color-border: #2C3052;
+  --color-primary: #C9D0FF;
+  --color-primary-dark: #FFFFFF;
+  --color-on-primary: #101852;
+  --color-accent: #232B5C;
+  --color-text: #EDEDEA;
+  --color-text-muted: #A6A9B1;
+  --color-bg: #080B1F;
+  --color-border: #272E55;
 
   /* Ink stays the ground in dark too, one step deeper than the page */
-  --ink:    #0A0C1A;
-  --ink-2:  #151832;
-  --ink-3:  #212548;
+  --ink:    #0A0F33;
+  --ink-2:  #141C52;
+  --ink-3:  #262F6E;
   --ink-rule: rgba(255, 255, 255, 0.09);
   --ink-text: rgba(255, 255, 255, 0.92);
   --ink-text-dim: rgba(255, 255, 255, 0.55);
 
-  --rule: #282C4C;
+  --rule: #2B2D33;
 
   /* Dark chart steps are re-selected against the dark surface, not flipped:
      the blue lightens one step (a naive lighten of both failed the lightness
      band), the green already passes. Re-validated in dark mode. */
-  --chart-reading: #3B82F6;
-  --chart-listening: #059669;
-  --chart-grid: #232E40;
+  --chart-reading: #7C8AFF;
+  --chart-listening: #B88E00;
+  --chart-grid: #222947;
   --chart-axis: #6B7A90;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 18px 48px -12px rgba(0, 0, 0, 0.7);
 
-  --color-card: #161930;
-  --color-card-alt: #1C203B;
-  --color-card-3: #262A4A;
-  --color-review-bg: #0E1021;
+  --color-card: #11162F;
+  --color-card-alt: #171D3A;
+  --color-card-3: #222947;
+  --color-review-bg: #080B1F;
 
-  --color-text-dark: #F3F4FB;
-  --color-text-medium: #D2D5E8;
-  --color-text-dim: #A8ACC8;
-  --color-text-faint: #9297B6;
+  --color-text-dark: #F6F6F3;
+  --color-text-medium: #D3D4D6;
+  --color-text-dim: #A6A9B1;
+  --color-text-faint: #989CA5;
 
-  --color-border-blue: #343960;
-  --color-border-table: #262A48;
+  --color-border-blue: #383B42;
+  --color-border-table: #27292E;
 
-  --color-flag-bg: #1C203B;
+  --color-flag-bg: #1D1F23;
   --color-flag-hover-bg: #3d2e0a;
   --color-flag-hover-border: #d97706;
   --color-flag-hover-text: #fbbf24;
@@ -246,7 +251,7 @@
   --color-pal-answered: #16a34a;
   --color-pal-flagged: #d97706;
 
-  --color-band-default-bg: #242950;
+  --color-band-default-bg: #292B30;
   --color-band-high-bg: #052e16;
   --color-band-high: #34d399;
   --color-band-mid-bg: #292006;
@@ -258,12 +263,12 @@
   --color-ev-wrong: #8A1F1F;
   --color-ev-mixed: #734410;
 
-  --color-skill-reading-bg: #242A55;
-  --color-skill-reading: #B3B9F7;
-  --color-skill-listening-bg: #143A33;
-  --color-skill-listening: #7AD3B8;
-  --color-skill-writing-bg: #472720;
-  --color-skill-writing: #F0A38E;
+  --color-skill-reading-bg: #1B2468;
+  --color-skill-reading: #AEB8FF;
+  --color-skill-listening-bg: #3D3510;
+  --color-skill-listening: #FFDE3D;
+  --color-skill-writing-bg: #4A2019;
+  --color-skill-writing: #FF9C86;
 
   --color-badge-correct-bg: #052e16;
   --color-badge-correct: #6ee7b7;
@@ -297,13 +302,13 @@
   --color-error-border: #991b1b;
   --color-error: #fca5a5;
 
-  --color-popover-bg: #1C203B;
-  --color-popover-header-bg: #262A4A;
+  --color-popover-bg: #1D1F23;
+  --color-popover-header-bg: #292B30;
   --color-popover-paraphrase-bg: #1d1040;
   --color-popover-paraphrase: #a78bfa;
 
-  --color-gold: #E3B355;
-  --color-gold-light: #3A311C;
+  --color-gold: #F2B045;
+  --color-gold-light: #382A12;
 }
 
 html,
@@ -324,10 +329,8 @@ body {
 /* Slim, themed scrollbars instead of the browser's grey slabs */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text) 28%, transparent) transparent; }
 
-/* Measured values — bands, timers, question counts — are always mono and
-   tabular so digits hold their column when they change. */
+/* Measured values (bands, timers, counts) keep their column when they change. */
 .num {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
 }
@@ -352,6 +355,8 @@ button {
   font-family: var(--font);
 }
 
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* ---- Shared button styles ---- */
 .btn {
   display: inline-flex;
@@ -359,11 +364,11 @@ button {
   justify-content: center;
   gap: 0.5rem;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  padding: 0.65rem 1.25rem;
+  border-radius: 99px;
+  min-height: 44px;
+  padding: 0.65rem 1.35rem;
   font-size: var(--t-sm);
   font-weight: 600;
-  letter-spacing: 0.01em;
   cursor: pointer;
   text-decoration: none;
   text-align: center;
@@ -441,6 +446,8 @@ button {
 
 /* On the ink ground the primary blue has too little contrast to read as a
    focus ring, so switch to a light ring there. */
+.daylight { color: var(--color-text); color-scheme: light; }
+
 .on-ink :focus-visible {
   outline-color: rgba(255, 255, 255, 0.85);
 }
@@ -461,8 +468,8 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -523,15 +530,11 @@ button {
 
 /* ── Logo mark ───────────────────────────────────────────────────────────── */
 
-.logo-mark { flex-shrink: 0; }
-.logo-mark .lm-seg  { stroke: var(--color-primary); }
-.logo-mark .lm-goal { stroke: #B98524; }
-.logo-mark--inv .lm-seg { stroke: #fff; }
-.logo-mark--inv .lm-goal,
-[data-theme="dark"] .logo-mark .lm-goal { stroke: var(--hl); }
-
-a:hover > .logo-mark path { animation: lm-tick 0.5s ease both; animation-delay: calc(var(--i) * 40ms); }
-@keyframes lm-tick { 0% { opacity: 1; } 35% { opacity: 0.2; } 100% { opacity: 1; } }
+.logo-mark { flex-shrink: 0; overflow: visible; }
+.logo-mark .lm-c { fill: currentColor; }
+.logo-mark .lm-cursor { fill: var(--hl); }
+a:hover > .logo-mark .lm-cursor { animation: lm-blink 1s steps(1) 2; }
+@keyframes lm-blink { 50% { opacity: 0; } }
 
 /* ── Student highlights ──────────────────────────────────────────────────── */
 
@@ -548,11 +551,11 @@ mark.hl {
   display: flex;
   align-items: center;
   gap: 5px;
-  background: #1a2744;
+  background: #1D1F23;
   border-radius: 10px;
   padding: 5px 7px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(200, 169, 74, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   user-select: none;
 }
 

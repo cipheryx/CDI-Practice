@@ -21,7 +21,7 @@ export function CoachRoom({ title, skills, autoFocus }) {
           <NavIcon name="chats" /> {t('Chats')}
         </button>
         <h2>{title}</h2>
-        <button className="coach-new" onClick={() => { startChat(); closeList() }}>{t('New chat')}</button>
+        <button className="coach-new" onClick={() => { startChat(); closeList() }}><NavIcon name="plus" /> {t('New chat')}</button>
       </header>
       <div className="coach-room-body">
         <ChatList onOpened={closeList} />

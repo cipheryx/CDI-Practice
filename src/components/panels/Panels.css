@@ -1,0 +1,64 @@
+/* Pieces of the real product, sized in ems so they can be hung anywhere at any size */
+
+.pn {
+  position: relative; width: 52em; min-height: 28em;
+  font-size: 1em; line-height: 1.5; color: var(--night);
+  background: #fff; border-radius: 1.6em;
+  box-shadow: 0 0 0 1px rgb(10 16 60 / 0.08), 0 3em 6em -1.5em rgb(10 16 60 / 0.42);
+  transform-style: preserve-3d; will-change: transform, opacity;
+}
+.pn i, .pn em { font-style: normal; }
+.pn-top { display: flex; justify-content: space-between; align-items: center; padding: 1.1em 1.8em; font-size: 1.05em; border-bottom: 1px solid #E2E6F5; }
+.pn-top b { font-weight: 600; }
+.pn-clock { padding: 0.25em 0.8em; font-weight: 600; font-variant-numeric: tabular-nums; color: #fff; background: var(--pen); border-radius: 99px; }
+
+.pn-cols { display: grid; grid-template-columns: 1.15fr 1fr; }
+.pn-passage { padding: 1.8em; border-right: 1px solid #E2E6F5; }
+.pn-passage h4 { margin-bottom: 0.7em; font-size: 1.5em; font-weight: 600; letter-spacing: -0.01em; }
+.pn-line { position: relative; display: block; width: fit-content; padding: 0.16em 0; font-size: 1.24em; white-space: nowrap; }
+.pn-line > span { position: relative; }
+.pn-marker { position: absolute; inset: 0.1em -0.3em; background: var(--hl); border-radius: 0.2em; transform-origin: left; }
+.pn-questions { padding: 1.8em; list-style: none; display: grid; gap: 1.8em; align-content: start; }
+.pn-questions p { font-size: 1.15em; font-weight: 500; }
+.pn-questions p b { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; margin-right: 0.6em; font-size: 0.85em; color: #fff; background: var(--night); border-radius: 0.4em; }
+.pn-options { display: flex; gap: 0.5em; margin-top: 0.8em; }
+.pn-option { position: relative; padding: 0.5em 0.9em; font-weight: 600; white-space: nowrap; border-radius: 99px; background: #EDF0FB; }
+.pn-picked { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: var(--pen); border-radius: 99px; }
+.pn-stamp { position: absolute; right: -2.4em; bottom: -2.4em; display: grid; place-items: center; width: 9em; height: 9em; background: #12B76A; border-radius: 50%; transform: rotate(-9deg); box-shadow: 0 1.4em 2.6em -0.6em rgb(10 80 50 / 0.6); }
+.pn-stamp svg { width: 58%; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+.pn-wave { position: relative; display: flex; align-items: center; gap: 0.32em; height: 14em; margin: 1.6em 1.8em; }
+.pn-wave > i { flex: 1; background: var(--pen); border-radius: 99px; }
+.pn-head { position: absolute; left: 0; top: 0; bottom: 0; width: 0.28em; margin-left: -0.14em; background: var(--red-pen); border-radius: 99px; }
+.pn-notes { display: grid; gap: 0.7em; padding: 0 1.8em 2em; font-size: 1.3em; }
+.pn-notes div { display: grid; grid-template-columns: 9em 1fr; align-items: center; }
+.pn-notes dt { color: #525A7D; }
+.pn-notes dd { min-height: 2.1em; padding: 0.25em 0.8em; font-weight: 600; border: 0.14em solid var(--pen); border-radius: 0.5em; }
+
+.pn-essay { min-height: 13.4em; padding: 1.3em 1.3em 2em; font-size: 1.85em; line-height: 1.55; }
+.pn-note { position: absolute; padding: 0.75em 1.1em; font-size: 1.35em; font-weight: 600; border-radius: 0.8em; box-shadow: 0 1.2em 2.4em -0.8em rgb(10 16 60 / 0.55); }
+.pn-note--good { right: 3em; top: -1.7em; color: #fff; background: #0B7A47; transform: rotate(-3deg); }
+.pn-note--fix { left: -1em; bottom: -1.5em; background: var(--hl); transform: rotate(2deg); }
+
+/* ── One leaning panel inside a coloured block ── */
+.lean { position: absolute; z-index: 0; perspective: 1100px; pointer-events: none; font-size: var(--lean, 9px); }
+.lean > .pn { transform: rotateX(24deg) rotateY(-26deg) rotateZ(7deg); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: auto; }
+:is(a, button):hover > .lean > .pn { transform: rotateX(14deg) rotateY(-15deg) rotateZ(3deg) translateY(-2em); }
+
+/* ── Each skill's own colour, the same on every page ── */
+.skill-block--reading { --block-hover: #1524C9; color: #fff; background: var(--pen); }
+.skill-block--listening { color: var(--night); background: var(--hl); }
+.skill-block--writing { color: var(--night); background: var(--red-pen); }
+
+/* Phones turn the panels upright, so their words stay readable */
+@media (max-width: 620px) and (max-aspect-ratio: 1/1) {
+  .show-world .pn { width: 35em; min-height: 0; }
+  .show-world .pn-cols { grid-template-columns: 1fr; }
+  .show-world .pn-passage { padding: 1.5em 1.8em 1em; border: 0; }
+  .show-world .pn-questions { padding: 0.6em 1.8em 1.8em; }
+  .show-world .pn-questions li + li { display: none; }
+  .show-world .pn-wave { height: 11em; }
+  .show-world .pn-essay { min-height: 15em; font-size: 1.6em; }
+  .show-world .pn-stamp { right: -0.6em; }
+  .show-world .pn-note--fix { left: -0.6em; }
+}

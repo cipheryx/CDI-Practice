@@ -33,32 +33,21 @@
   margin-bottom: 2.25rem;
 }
 
-/* Collection pages: the skill's object sits beside the title */
-.rh-header--object {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 250px;
-  padding: 2rem clamp(1.25rem, 3vw, 2.5rem);
-  padding-right: 340px;
-  border-radius: var(--radius-lg);
-  background: var(--field);
-}
-.rh-header--object .rh-title { color: #fff; }
-.rh-header--object .rh-subtitle { color: var(--field-text-dim); }
-.rh-object { position: absolute; right: 1rem; top: 0; bottom: 0; width: 310px; }
-@media (max-width: 700px) {
-  .rh-header--object { padding: 180px 1.25rem 1.5rem; }
-  .rh-object { inset: 0 0 auto; width: auto; height: 180px; }
+/* Collection pages open on their skill's colour, with its panel leaning in */
+.rh-header--object { --lean: min(0.72vw, 10px); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: min(48vh, 400px); padding: clamp(1.5rem, 3.4vw, 3rem); border-radius: 28px; }
+.rh-header--object > .lean { right: 5%; top: 14%; }
+.rh-header--object .rh-title, .rh-header--object .rh-subtitle { position: relative; z-index: 1; max-width: 25rem; color: inherit; }
+.rh-header--object .rh-title { font-family: var(--font-poster); font-size: clamp(4.4rem, 10vw, 9.5rem); font-weight: 800; line-height: 0.84; letter-spacing: -0.015em; }
+@media (max-width: 760px) {
+  .rh-header--object { --lean: 6.6px; min-height: 420px; justify-content: flex-start; padding: 1.4rem; border-radius: 24px; }
+  .rh-header--object > .lean { right: auto; left: 20%; top: 56%; }
 }
 
 .rh-title {
   font-family: var(--font-display, Georgia, serif);
   font-size: clamp(2.1rem, 4vw, 3rem);
   font-weight: 600;
-  color: var(--skill-color, var(--color-text));
+  color: var(--color-text);
   letter-spacing: -0.015em;
   margin: 0 0 0.7rem;
   line-height: 1.1;
@@ -85,9 +74,7 @@
 
 /* ── Empty state ── */
 .rh-empty {
-  background: color-mix(in srgb, var(--color-card) 78%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  backdrop-filter: blur(16px) saturate(135%);
+  background: color-mix(in srgb, var(--color-card) 94%, transparent);
   border: 2px dashed color-mix(in srgb, var(--color-border-blue) 70%, transparent);
   border-radius: 12px;
   padding: 2.5rem 2rem;
@@ -338,9 +325,7 @@
 
 /* ── Tips ── */
 .rh-tips {
-  background: color-mix(in srgb, var(--color-card) 78%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  backdrop-filter: blur(16px) saturate(135%);
+  background: color-mix(in srgb, var(--color-card) 94%, transparent);
   border: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
   border-radius: var(--radius-lg);
   padding: 1.5rem 1.75rem;
@@ -420,13 +405,13 @@
 .rh-book-card:nth-child(3) { animation-delay: 0.1s; }
 .rh-book-card:nth-child(4) { animation-delay: 0.15s; }
 .rh-book-card:nth-child(n + 5) { animation-delay: 0.2s; }
-@keyframes rh-deal { from { opacity: 0; transform: perspective(900px) translateY(24px) rotateX(-14deg); } }
-.rh-book-card:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: perspective(900px) rotateX(3deg) rotateY(-4deg) translateY(-3px); }
+@keyframes rh-deal { from { opacity: 0; transform: translateY(24px); } }
+.rh-book-card:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-4px); }
 
 .rh-bc-ghost {
-  font-family: var(--font-display);
-  font-size: 3.4rem;
-  font-weight: 600;
+  font-family: var(--font-poster);
+  font-size: 5.4rem;
+  font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.015em;
 }

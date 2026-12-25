@@ -1,4 +1,5 @@
 import { useTheme } from '../context/ThemeContext'
+import { NavIcon } from './NavIcon'
 import { useLanguage } from '../i18n/LanguageContext'
 
 /**
@@ -18,7 +19,7 @@ export function ThemeToggle({ className = '' }) {
       aria-label={isDark ? t('Switch to light mode') : t('Switch to dark mode')}
       title={isDark ? t('Light mode') : t('Dark mode')}
     >
-      {isDark ? '☀' : '☾'}
+      <NavIcon name={isDark ? 'sun' : 'moon'} />
     </button>
   )
 }

@@ -1,0 +1,23 @@
+.stairs { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(9, 1fr); align-items: end; }
+.stair {
+  height: calc(var(--h) * 78%);
+  background: linear-gradient(to right, #4757FF calc(var(--lit) * 100%), #1C2BD9 0);
+  border-left: 2px solid var(--pen); /* the block's own colour, as a gap */
+  transform-origin: bottom;
+  animation: stair-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 55ms) backwards;
+}
+.stair:first-child { border-left: 0; }
+.stair b { display: block; padding: 0.45rem 0.7rem; font-family: var(--font-poster); font-size: 1.5rem; font-weight: 800; line-height: 1; color: #fff; }
+@keyframes stair-up { from { transform: scaleY(0); } }
+.stairs-flag {
+  position: absolute; left: calc(var(--x) * 100%); bottom: calc(var(--h) * 78%);
+  padding: 0.3rem 0.7rem; margin-bottom: 1.6rem; translate: -100% 0;
+  font-size: var(--t-sm); font-weight: 700; white-space: nowrap; color: var(--on-hl); background: var(--hl); border-radius: 6px 6px 0 6px;
+}
+.stairs-flag::after { content: ''; position: absolute; right: 0; top: 100%; width: 3px; height: 1.6rem; background: var(--hl); }
+
+/* Upright blocks: the stairs stay below the words */
+@media (max-width: 520px) {
+  .stairs { inset: 40% 0 0; }
+  .stair b { padding: 0.35rem 0.4rem; font-size: 1.15rem; }
+}

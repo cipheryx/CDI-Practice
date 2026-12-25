@@ -65,10 +65,8 @@
 }
 
 .wh-task-tag {
-  font-size: 0.68rem;
+  font-size: var(--t-sm);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   color: var(--color-skill-writing);
 }
 
@@ -139,10 +137,8 @@
 }
 
 .wh-chart-badge {
-  font-size: 0.68rem;
+  font-size: var(--t-sm);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   padding: 0.18em 0.6em;
   border-radius: 5px;
   background: var(--color-skill-writing-bg);
@@ -300,7 +296,7 @@
 .wh-task-hero:hover,
 .wh-ct-card:not(.wh-ct-empty):hover { border-color: currentColor; box-shadow: var(--shadow); }
 
-.wh-th-ghost { font-family: var(--font-display); font-size: 3.4rem; font-weight: 600; line-height: 0.9; letter-spacing: -0.015em; }
+.wh-th-ghost { font-family: var(--font-poster); font-size: 4.6rem; font-weight: 800; line-height: 0.9; letter-spacing: -0.015em; }
 
 .wh-ct-empty { background: transparent; border-style: dashed; cursor: default; }
 

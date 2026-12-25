@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
 import { useTestHistory } from '../../lib/useTestHistory'
-import { Scene3D } from '../../components/Scene3D'
 import { TestCard } from '../../components/TestCard'
 import { Skeleton } from '../../components/Skeleton'
 import { useLanguage } from '../../i18n/LanguageContext'
 import '../reading/ReadingHome.css'
+import { LeaningPanel } from '../../components/panels/Panels'
 import './ListeningHome.css'
 
 function countQuestions(content) {
@@ -101,12 +101,12 @@ export default function ListeningHome() {
   if (selectedBook === null) {
     return (
       <div className="rh-page rh-page--wide" data-skill="listening">
-        <header className="rh-header rh-header--object">
+        <header className="rh-header rh-header--object skill-block--listening">
           <h1 className="rh-title">{t('Listening')}</h1>
           <p className="rh-subtitle">
             {t('Choose a test collection to begin. Audio plays once through all four parts — you have 30 minutes to complete your answers.')}
           </p>
-          <div className="rh-object"><Scene3D scene="headphones" /></div>
+          <LeaningPanel skill="listening" />
         </header>
 
         {error && <p className="rh-error" role="alert">{t(error)}</p>}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useCoach } from '../../context/CoachContext'
 import { FOLLOW_UPS, replyLanguage } from '../../lib/ai/replyLanguage'
 import { splitCoachMessage } from '../../lib/ai/coachMessage'
+import { Logo } from '../Logo'
 import { CoachInput } from './CoachInput'
 import { CoachPhotos } from './CoachPhotos'
 import { CoachStarters } from './CoachStarters'
@@ -21,6 +22,8 @@ function CoachReply({ content }) {
       : <Markdown key={i} text={part.text} />)
 }
 
+const CoachMark = () => <span className="coach-mark"><Logo size={15} /></span>
+
 function Thinking() {
   const { t } = useLanguage()
   const [isSlow, setIsSlow] = useState(false)
@@ -30,6 +33,7 @@ function Thinking() {
   }, [])
   return (
     <div className="coach-msg coach-msg--assistant" role="status" aria-label={t('The coach is thinking')}>
+      <CoachMark />
       <div className="coach-bubble coach-typing"><span /><span /><span /></div>
       {isSlow && <span className="coach-slow">{t('Still working on it. This can take up to a minute.')}</span>}
     </div>
@@ -78,12 +82,17 @@ export function CoachChat({ skills, autoFocus = false }) {
         {isBroken && <p className="coach-hello" role="alert">{t('This chat could not be opened. Reload the page to try again.')}</p>}
         {messages.length === 0 && !isLoading && !isBroken && (
           <>
-            <p className="coach-hello">{t('What shall we work on? Pick a start, or ask me anything about IELTS or English.')}</p>
+            <div className="coach-welcome">
+              <span className="coach-mark coach-mark--lg"><Logo size={26} /></span>
+              <p className="coach-ask">{t('What shall we work on?')}</p>
+              <p>{t('Pick a start, or ask me anything about IELTS or English.')}</p>
+            </div>
             <CoachStarters skills={skills} onPasteWriting={startWriting} />
           </>
         )}
         {messages.map((m, i) => (
           <div key={i} className={`coach-msg coach-msg--${m.role}`}>
+            {m.role === 'assistant' && <CoachMark />}
             <div className={`coach-bubble${m.role === 'assistant' ? ' coach-md' : ''}`}>
               {m.photos && <CoachPhotos paths={m.photos} />}
               {m.role === 'assistant' ? <CoachReply content={m.content} /> : m.content}

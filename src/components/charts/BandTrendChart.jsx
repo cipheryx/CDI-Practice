@@ -95,7 +95,7 @@ export default function BandTrendChart({ trend, target = null }) {
         {target != null && target >= lo && target <= hi && (
           <line
             x1={PAD.left} x2={VB.w - PAD.right} y1={y(target)} y2={y(target)}
-            stroke="var(--color-gold)" strokeWidth="2" strokeDasharray="5 4"
+            stroke="var(--color-text-muted)" strokeWidth="2" strokeDasharray="5 4"
           />
         )}
 

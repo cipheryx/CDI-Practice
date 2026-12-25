@@ -7,7 +7,9 @@ import { Logo } from '../components/Logo'
 import { PasswordInput } from '../components/PasswordInput'
 import { PasswordChecklist } from '../components/PasswordChecklist'
 import { evaluatePassword, firstPasswordProblem } from '../lib/passwordPolicy'
+import { LeaningPanel } from '../components/panels/Panels'
 import { useLanguage } from '../i18n/LanguageContext'
+import '../components/AuthForm.css'
 import './Login.css'
 
 /**
@@ -62,8 +64,9 @@ export default function ResetPassword() {
   return (
     <div className="login-page">
       <aside className="login-aside on-ink">
+        <LeaningPanel skill="reading" />
         <Link to="/" className="login-home-logo" aria-label={t('Go to home page')}>
-          <Logo size={26} className="logo-mark--inv" />
+          <Logo size={26} />
           <span className="login-wordmark">CDI Practice</span>
         </Link>
         <div className="login-aside-body">

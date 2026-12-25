@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
-import { Scene3D } from '../../components/Scene3D'
 import { TestCard } from '../../components/TestCard'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { msg } from '../../i18n/translate'
 import '../reading/ReadingHome.css'
+import { LeaningPanel } from '../../components/panels/Panels'
 import './WritingHome.css'
 
 const CHART_TYPES = [
@@ -155,12 +155,12 @@ export default function WritingHome() {
   if (selectedTask === null) {
     return (
       <div className="wh-page wh-page--wide" data-skill="writing">
-        <header className="rh-header rh-header--object">
+        <header className="rh-header rh-header--object skill-block--writing">
           <h1 className="rh-title">{t('Writing')}</h1>
           <p className="rh-subtitle">
             {t('Select a task type to begin. Each type targets a distinct IELTS writing skill.')}
           </p>
-          <div className="rh-object"><Scene3D scene="pen" /></div>
+          <LeaningPanel skill="writing" />
         </header>
 
         <div className="wh-task-landing">

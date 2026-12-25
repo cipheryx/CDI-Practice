@@ -91,22 +91,24 @@ export function CoachInput({ value, onChange, inputRef, isDisabled, onSend }) {
         ref={fileRef} type="file" accept="image/*" multiple hidden
         onChange={e => { addFiles(e.target.files); e.target.value = '' }}
       />
-      <button type="button" className="coach-attach" onClick={() => fileRef.current.click()} aria-label={t('Add photos')} title={t('Add photos')}>
-        <NavIcon name="photo" />
-      </button>
-      <textarea
-        ref={inputRef}
-        className="coach-input"
-        rows={1}
-        value={value}
-        maxLength={MAX_INPUT_CHARS}
-        onChange={e => onChange(e.target.value)}
-        onKeyDown={onKeyDown}
-        onPaste={onPaste}
-        placeholder={t('Ask, or paste writing or a photo')}
-        aria-label={t('Message to the coach')}
-      />
-      <button type="submit" className="coach-send" disabled={!canSend} aria-label={t('Send')}>↑</button>
+      <div className="coach-box">
+        <button type="button" className="coach-attach" onClick={() => fileRef.current.click()} aria-label={t('Add photos')} title={t('Add photos')}>
+          <NavIcon name="photo" />
+        </button>
+        <textarea
+          ref={inputRef}
+          className="coach-input"
+          rows={1}
+          value={value}
+          maxLength={MAX_INPUT_CHARS}
+          onChange={e => onChange(e.target.value)}
+          onKeyDown={onKeyDown}
+          onPaste={onPaste}
+          placeholder={t('Ask, or paste writing or a photo')}
+          aria-label={t('Message to the coach')}
+        />
+        <button type="submit" className="coach-send" disabled={!canSend} aria-label={t('Send')}><NavIcon name="send" /></button>
+      </div>
     </form>
   )
 }
